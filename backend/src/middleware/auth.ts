@@ -3,16 +3,17 @@ import { eq } from 'drizzle-orm';
 import { getDb } from '../db/client';
 import { accounts, sessions, targets } from '../db/schema';
 import { hashSessionToken } from '../lib/session';
-import { getCookie } from 'hono/cookie';
+import { EXEC_ROLES } from '../../../shared/src/constants';
 
-// 1. Basic Session Check (Runs on ALL protected routes, including targets)
 export async function requireSession(c: Context, next: Next) {
-  const token = getCookie(c, 'session');
-  if (!token) return c.json({ error: 'Unauthorized' }, 401);
-
-  const db = getDb();
+  const auth = c.req.header('Authorization');
+  if (!auth?.startsWith('Bearer ')) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  const token = auth.slice(7);
   const tokenHash = hashSessionToken(token);
 
+  const db = getDb();
   const [session] = await db.select({
     accountId: accounts.id,
     role: accounts.role,
@@ -25,22 +26,20 @@ export async function requireSession(c: Context, next: Next) {
   if (!session) return c.json({ error: 'Unauthorized' }, 401);
 
   c.set('accountId', session.accountId);
-  c.set('role', session.role);
+  c.set('role', session.role as any);
 
   await next();
 }
 
-// 2. Onboarding Check (Runs on EVERYTHING except targets and auth)
 export async function requireOnboarded(c: Context, next: Next) {
   const role = c.get('role') as string;
   const accountId = c.get('accountId') as number;
 
-  const leaderRoles = ['secretary', 'treasurer', 'prayer-sec', 'dad', 'mum', 'os'];
-  
-  if (leaderRoles.includes(role)) {
+  const rolesRequiringOnboarding = EXEC_ROLES.filter(r => r !== 'chair');
+
+  if (rolesRequiringOnboarding.includes(role as any)) {
     const db = getDb();
     const userTargets = await db.select().from(targets).where(eq(targets.accountId, accountId));
-    
     if (userTargets.length === 0) {
       return c.json({ error: 'ONBOARDING_REQUIRED', message: 'You must set your targets first' }, 403);
     }

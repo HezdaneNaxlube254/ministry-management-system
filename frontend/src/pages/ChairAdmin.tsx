@@ -1,3 +1,4 @@
+import { authFetch } from '../lib/api';
 import { useState, useEffect } from 'react';
 
 const ROLE_OPTIONS = [
@@ -26,9 +27,9 @@ export function ChairAdmin() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const loadAll = () => {
-    fetch('/api/admin/accounts', { credentials: 'include' }).then(r => r.json()).then(d => setAccounts(d.accounts || []));
-    fetch('/api/admin/schools', { credentials: 'include' }).then(r => r.json()).then(d => setSchools(d.schools || []));
-    fetch('/api/admin/targets/pending', { credentials: 'include' }).then(r => r.json()).then(d => setPendingTargets(d.targets || []));
+    authFetch('/api/admin/accounts', { credentials: 'include' }).then(r => r.json()).then(d => setAccounts(d.accounts || []));
+    authFetch('/api/admin/schools', { credentials: 'include' }).then(r => r.json()).then(d => setSchools(d.schools || []));
+    authFetch('/api/admin/targets/pending', { credentials: 'include' }).then(r => r.json()).then(d => setPendingTargets(d.targets || []));
   };
 
   useEffect(() => { loadAll(); }, []);
@@ -40,7 +41,7 @@ export function ChairAdmin() {
 
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/admin/accounts', {
+    const res = await authFetch('/api/admin/accounts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
       body: JSON.stringify({ username: newUsername, role: newRole, displayName: newDisplayName || newUsername }),
     });
@@ -55,19 +56,19 @@ export function ChairAdmin() {
 
   const handleResetPassword = async (id: number, username: string) => {
     if (!confirm(`Reset ${username}'s password to ministry2026?`)) return;
-    const res = await fetch(`/api/admin/accounts/${id}/reset-password`, { method: 'PUT', credentials: 'include' });
+    const res = await authFetch(`/api/admin/accounts/${id}/reset-password`, { method: 'PUT', credentials: 'include' });
     const data = await res.json();
     flash(data.message);
   };
 
   const handleToggleAccount = async (id: number) => {
-    await fetch(`/api/admin/accounts/${id}/toggle`, { method: 'PUT', credentials: 'include' });
+    await authFetch(`/api/admin/accounts/${id}/toggle`, { method: 'PUT', credentials: 'include' });
     loadAll();
   };
 
   const handleCreateSchool = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/admin/schools', {
+    const res = await authFetch('/api/admin/schools', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
       body: JSON.stringify({ name: newSchoolName, code: newSchoolCode }),
     });
@@ -82,17 +83,17 @@ export function ChairAdmin() {
   };
 
   const handleToggleSchool = async (id: number, name: string) => {
-    await fetch(`/api/admin/schools/${id}/toggle`, { method: 'PUT', credentials: 'include' });
+    await authFetch(`/api/admin/schools/${id}/toggle`, { method: 'PUT', credentials: 'include' });
     loadAll();
   };
 
   const handleApprove = async (id: number) => {
-    await fetch(`/api/admin/targets/${id}/approve`, { method: 'PUT', credentials: 'include' });
+    await authFetch(`/api/admin/targets/${id}/approve`, { method: 'PUT', credentials: 'include' });
     loadAll();
   };
 
   const handleReject = async (id: number) => {
-    await fetch(`/api/admin/targets/${id}/reject`, { method: 'PUT', credentials: 'include' });
+    await authFetch(`/api/admin/targets/${id}/reject`, { method: 'PUT', credentials: 'include' });
     loadAll();
   };
 

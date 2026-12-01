@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiFetch } from '../lib/api';
 
 export function Login() {
   const [username, setUsername] = useState('');
@@ -11,36 +10,47 @@ export function Login() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    
+
     try {
-      const data = await apiFetch<{ user: { role: string } }>('/auth/login', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
 
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Login failed');
+        return;
+      }
+
+      // Save token + role
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('userRole', data.user.role);
+
       const role = data.user.role;
-      localStorage.setItem('userRole', role);
 
       if (role === 'facilitator') {
         navigate('/admin/reports');
         return;
       }
 
-      const leaderRoles = ['secretary', 'treasurer', 'prayer-sec', 'dad', 'mum', 'os'];
+      // Leaders need to check onboarding status
+      const leaderRoles = ['secretary', 'treasurer', 'prayer-sec', 'dad', 'mum', 'os', 'vc'];
       if (leaderRoles.includes(role)) {
-        try {
-          await apiFetch('/people/search?q=test');
-        } catch (err: any) {
-          if (err.message.includes('ONBOARDING_REQUIRED')) {
-            navigate('/onboarding'); 
-            return;
-          }
+        const checkRes = await fetch('/api/people/search?q=test', {
+          headers: { 'Authorization': `Bearer ${data.token}` },
+        });
+        if (checkRes.status === 403) {
+          navigate('/onboarding');
+          return;
         }
       }
 
       navigate('/admin');
     } catch (err: any) {
-      setError(err.message || 'Invalid username or password');
+      setError(err.message || 'Network error');
     }
   };
 

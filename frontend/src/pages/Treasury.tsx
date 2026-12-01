@@ -1,3 +1,4 @@
+import { authFetch } from '../lib/api';
 import { useState, useEffect } from 'react';
 
 export function Treasury() {
@@ -23,16 +24,16 @@ export function Treasury() {
   const [isBalanceMarker, setIsBalanceMarker] = useState(false);
 
   const loadData = () => {
-    fetch('/api/treasury/categories', { credentials: 'include' }).then(r => r.json()).then(d => setCategories(d.categories || []));
-    fetch('/api/treasury', { credentials: 'include' }).then(r => r.json()).then(d => setTransactions(d.transactions || []));
-    fetch('/api/reports/schools', { credentials: 'include' }).then(r => r.json()).then(d => setSchools(d.schools || []));
+    authFetch('/api/treasury/categories', { credentials: 'include' }).then(r => r.json()).then(d => setCategories(d.categories || []));
+    authFetch('/api/treasury', { credentials: 'include' }).then(r => r.json()).then(d => setTransactions(d.transactions || []));
+    authFetch('/api/reports/schools', { credentials: 'include' }).then(r => r.json()).then(d => setSchools(d.schools || []));
   };
 
   useEffect(() => { loadData(); }, []);
 
   const handleAddCategory = async () => {
     if (!newCategory) return;
-    await fetch('/api/treasury/categories', {
+    await authFetch('/api/treasury/categories', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
       body: JSON.stringify({ name: newCategory, fieldLabel: newFieldLabel })
     });

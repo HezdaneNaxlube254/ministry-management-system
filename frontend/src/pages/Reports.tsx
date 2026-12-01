@@ -1,3 +1,4 @@
+import { authFetch } from '../lib/api';
 import { useState, useEffect } from 'react';
 import { PersonPicker } from '../components/PersonPicker';
 
@@ -17,8 +18,8 @@ export function Reports() {
 
   const loadData = () => {
     setLoading(true);
-    fetch('/api/reports/schools', { credentials: 'include' }).then(r => r.json()).then(d => setSchools(d.schools || []));
-    fetch('/api/reports', { credentials: 'include' }).then(r => r.json()).then(d => {
+    authFetch('/api/reports/schools', { credentials: 'include' }).then(r => r.json()).then(d => setSchools(d.schools || []));
+    authFetch('/api/reports', { credentials: 'include' }).then(r => r.json()).then(d => {
       setReports(d.reports || []);
       if (d.mySchoolId) setMySchoolId(d.mySchoolId);
       setLoading(false);
@@ -40,7 +41,7 @@ export function Reports() {
     const form = e.target as HTMLFormElement;
     const data = new FormData(form);
 
-    await fetch('/api/reports', {
+    await authFetch('/api/reports', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
       body: JSON.stringify({
         schoolId: Number(data.get('schoolId')),

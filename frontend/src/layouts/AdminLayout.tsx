@@ -7,7 +7,7 @@ export function AdminLayout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    localStorage.removeItem('token');
     localStorage.removeItem('userRole');
     navigate('/login');
   };
@@ -54,7 +54,6 @@ export function AdminLayout() {
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="p-2 rounded hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
               aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? (
                 <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">

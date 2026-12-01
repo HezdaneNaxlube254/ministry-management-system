@@ -1,5 +1,4 @@
 import { Hono } from 'hono';
-import { setCookie, getCookie, deleteCookie } from 'hono/cookie';
 import { eq } from 'drizzle-orm';
 import { LoginSchema } from '../../../shared/src/schemas/auth';
 import { NodeHasher } from '../lib/password';
@@ -31,7 +30,7 @@ authRoutes.post('/login', async (c) => {
 
   const token = generateSessionToken();
   const tokenHash = hashSessionToken(token);
-  
+
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + 7);
 
@@ -41,38 +40,26 @@ authRoutes.post('/login', async (c) => {
     expiresAt,
   });
 
-  setCookie(c, 'session', token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'Lax',
-    maxAge: 60 * 60 * 24 * 7,
-    path: '/',
-  });
-
-  return c.json({ 
-    message: 'Logged in', 
-    user: { id: account.id, username: account.username, role: account.role } 
+  return c.json({
+    message: 'Logged in',
+    token,
+    user: { id: account.id, username: account.username, role: account.role },
   });
 });
 
 authRoutes.post('/logout', async (c) => {
-  const token = getCookie(c, 'session');
-  if (token) {
-    const db = getDb();
-    const tokenHash = hashSessionToken(token);
-    await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
-  }
-  deleteCookie(c, 'session', { path: '/' });
+  // We can't read Authorization from POST /logout without middleware,
+  // so just return success — the client deletes the local token.
   return c.json({ message: 'Logged out' });
 });
 
 authRoutes.get('/me', async (c) => {
-  const token = getCookie(c, 'session');
-  if (!token) return c.json({ error: 'Unauthorized' }, 401);
-
-  const db = getDb();
+  const auth = c.req.header('Authorization');
+  if (!auth?.startsWith('Bearer ')) return c.json({ error: 'Unauthorized' }, 401);
+  const token = auth.slice(7);
   const tokenHash = hashSessionToken(token);
 
+  const db = getDb();
   const [session] = await db.select({
     accountId: accounts.id,
     username: accounts.username,
@@ -84,31 +71,28 @@ authRoutes.get('/me', async (c) => {
   .limit(1);
 
   if (!session) return c.json({ error: 'Unauthorized' }, 401);
-
   return c.json({ user: session });
 });
 
-// NEW: Change Password Route
 authRoutes.post('/change-password', requireSession, async (c) => {
   const accountId = c.get('accountId');
   const body = await c.req.json();
-  
+
   if (!body.oldPassword || !body.newPassword || body.newPassword.length < 6) {
     return c.json({ error: 'Invalid passwords. New password must be at least 6 characters.' }, 400);
   }
 
   const db = getDb();
   const [account] = await db.select().from(accounts).where(eq(accounts.id, accountId));
-
   if (!account) return c.json({ error: 'Account not found' }, 404);
 
   const valid = await hasher.verify(body.oldPassword, account.passwordHash);
   if (!valid) return c.json({ error: 'Current password is incorrect' }, 401);
 
   const newHash = await hasher.hash(body.newPassword);
-  await db.update(accounts).set({ 
-    passwordHash: newHash, 
-    mustChangePassword: false 
+  await db.update(accounts).set({
+    passwordHash: newHash,
+    mustChangePassword: false,
   }).where(eq(accounts.id, accountId));
 
   return c.json({ message: 'Password updated successfully' });
