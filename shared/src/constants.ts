@@ -1,10 +1,31 @@
-export const ROLE_NAMES = [
-  'chair', 'patron', 'secretary', 'treasurer',
-  'prayer-sec', 'dad', 'mum', 'os', 'facilitator',
+export const EXEC_ROLES = [
+  'chair',
+  'vc',
+  'mum',
+  'dad',
+  'os',
+  'secretary',
+  'treasurer',
+  'prayer-sec',
 ] as const;
-export type RoleName = (typeof ROLE_NAMES)[number];
 
-export const DEPARTMENTS = ['secretary', 'treasury', 'prayer', 'family', 'os'] as const;
-export type Department = (typeof DEPARTMENTS)[number];
+export const NON_EXEC_ROLES = ['facilitator', 'patron'] as const;
+
+export const ALL_ROLES = [...EXEC_ROLES, ...NON_EXEC_ROLES] as const;
+
+export type Role = (typeof ALL_ROLES)[number];
+
+export const ROLE_LABELS: Record<Role, string> = {
+  chair: 'Chair',
+  vc: 'Vice Chair',
+  mum: 'Mum',
+  dad: 'Dad',
+  os: 'OS',
+  secretary: 'Secretary',
+  treasurer: 'Treasurer',
+  'prayer-sec': 'Prayer Secretary',
+  facilitator: 'Facilitator',
+  patron: 'Patron',
+};
 
 export const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;

@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { getDb } from '../db/client';
 import { ministrationReports, schools, accounts } from '../db/schema';
 import { AppEnv } from '../types';
@@ -8,15 +8,28 @@ export const reportRoutes = new Hono<AppEnv>();
 
 reportRoutes.get('/schools', async (c) => {
   const db = getDb();
-  const data = await db.select().from(schools);
+  const data = await db.select().from(schools).where(eq(schools.isActive, true));
   return c.json({ schools: data });
 });
 
 reportRoutes.post('/', async (c) => {
+  const role = c.get('role');
+  const accountId = c.get('accountId');
   const body = await c.req.json();
   const db = getDb();
+
+  // Facilitators can only submit for their own school
+  let schoolId = body.schoolId;
+  if (role === 'facilitator') {
+    const [account] = await db.select().from(accounts).where(eq(accounts.id, accountId));
+    if (!account) return c.json({ error: 'Account not found' }, 404);
+    const [school] = await db.select().from(schools).where(eq(schools.code, account.username));
+    if (!school) return c.json({ error: 'Your facilitator account is not linked to a school' }, 400);
+    schoolId = school.id;
+  }
+
   const [report] = await db.insert(ministrationReports).values({
-    schoolId: body.schoolId,
+    schoolId,
     submittedById: body.submittedById,
     submittedBy: body.submittedBy,
     role: body.role,
@@ -51,7 +64,6 @@ reportRoutes.get('/', async (c) => {
     .from(ministrationReports)
     .innerJoin(schools, eq(ministrationReports.schoolId, schools.id));
 
-  // Facilitators only see their own school's reports
   if (role === 'facilitator') {
     const [account] = await db.select().from(accounts).where(eq(accounts.id, accountId));
     if (!account) return c.json({ reports: [] });
@@ -61,7 +73,6 @@ reportRoutes.get('/', async (c) => {
     return c.json({ reports, mySchoolId: facilitatorSchool.id });
   }
 
-  // All other roles see all reports
   const reports = await baseQuery;
   return c.json({ reports });
 });

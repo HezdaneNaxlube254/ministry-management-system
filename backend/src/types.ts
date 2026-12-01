@@ -1,4 +1,4 @@
-export type Role = 'chair' | 'patron' | 'secretary' | 'treasurer' | 'prayer-sec' | 'dad' | 'mum' | 'os' | 'facilitator';
+import type { Role } from '../../shared/src/constants';
 
 export type AppEnv = {
   Variables: {
@@ -6,3 +6,5 @@ export type AppEnv = {
     role: Role;
   };
 };
+
+export type { Role };

@@ -43,6 +43,7 @@ export const schools = pgTable('schools', {
   id: serial('id').primaryKey(),
   name: text('name').notNull().unique(),
   code: text('code').notNull().unique(),
+  isActive: boolean('is_active').default(true).notNull(),
 });
 
 export const categories = pgTable('categories', {

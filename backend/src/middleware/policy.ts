@@ -1,7 +1,6 @@
 import { Clock } from '../lib/clock';
-import { EDIT_WINDOW_MS } from '../../../shared/src/constants';
+import { EDIT_WINDOW_MS, EXEC_ROLES, ALL_ROLES, type Role } from '../../../shared/src/constants';
 
-export type Role = 'chair' | 'patron' | 'secretary' | 'treasurer' | 'prayer-sec' | 'dad' | 'mum' | 'os' | 'facilitator';
 export type Department = 'secretary' | 'treasury' | 'prayer' | 'family' | 'os';
 
 export interface AuthContext {
@@ -29,8 +28,9 @@ export class Policy {
   constructor(private clock: Clock) {}
 
   requireOnboarded(auth: AuthContext) {
-    const leaderRoles = ['secretary', 'treasurer', 'prayer-sec', 'dad', 'mum', 'os'];
-    if (leaderRoles.includes(auth.role) && !auth.hasApprovedTargets) {
+    // Every exec role except chair must set targets before doing anything else
+    const rolesRequiringOnboarding: readonly Role[] = EXEC_ROLES.filter(r => r !== 'chair');
+    if (rolesRequiringOnboarding.includes(auth.role) && !auth.hasApprovedTargets) {
       throw new PolicyError('ONBOARDING_REQUIRED', 'You must set your targets first', 403);
     }
   }
