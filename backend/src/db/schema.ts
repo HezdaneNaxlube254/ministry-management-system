@@ -71,6 +71,125 @@ export const ministrationReports = pgTable('ministration_reports', {
   topic: text('topic'),
   challenges: text('challenges'),
   recommendations: text('recommendations'),
+  lastEditedBy: integer('last_edited_by').references(() => accounts.id),
+  lastEditedAt: timestamp('last_edited_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const ministrationReportRevisions = pgTable('ministration_report_revisions', {
+  id: serial('id').primaryKey(),
+  reportId: integer('report_id').notNull().references(() => ministrationReports.id, { onDelete: 'cascade' }),
+  editedBy: integer('edited_by').notNull().references(() => accounts.id),
+  editReason: text('edit_reason'),
+  previousData: text('previous_data').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const events = pgTable('events', {
+  id: serial('id').primaryKey(),
+  type: text('type').notNull(),
+  title: text('title').notNull(),
+  date: timestamp('date', { withTimezone: true }).notNull(),
+  venue: text('venue'),
+  notes: text('notes'),
+  createdBy: integer('created_by').notNull().references(() => accounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const eventAttendance = pgTable('event_attendance', {
+  id: serial('id').primaryKey(),
+  eventId: integer('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  personId: integer('person_id').notNull().references(() => people.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const minutes = pgTable('minutes', {
+  id: serial('id').primaryKey(),
+  reference: text('reference').notNull().unique(),
+  meetingType: text('meeting_type').notNull(),
+  date: timestamp('date', { withTimezone: true }).notNull(),
+  venue: text('venue'),
+  startTime: text('start_time'),
+  endTime: text('end_time'),
+  presidingRole: text('presiding_role'),
+  presidingName: text('presiding_name'),
+  recordingRole: text('recording_role'),
+  recordingName: text('recording_name'),
+  openingPrayer: text('opening_prayer'),
+  callToOrder: text('call_to_order'),
+  previousMinutesAdopted: text('previous_minutes_adopted'),
+  mattersArising: text('matters_arising'),
+  aob: text('aob'),
+  nextMeetingDate: timestamp('next_meeting_date', { withTimezone: true }),
+  closingPrayer: text('closing_prayer'),
+  status: text('status').default('draft').notNull(),
+  createdBy: integer('created_by').notNull().references(() => accounts.id),
+  approvedBy: integer('approved_by').references(() => accounts.id),
+  approvedAt: timestamp('approved_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const minutesAttendees = pgTable('minutes_attendees', {
+  id: serial('id').primaryKey(),
+  minutesId: integer('minutes_id').notNull().references(() => minutes.id, { onDelete: 'cascade' }),
+  personId: integer('person_id').references(() => people.id),
+  name: text('name').notNull(),
+  role: text('role'),
+  category: text('category').default('present').notNull(),
+  reason: text('reason'),
+});
+
+export const minutesAgendaItems = pgTable('minutes_agenda_items', {
+  id: serial('id').primaryKey(),
+  minutesId: integer('minutes_id').notNull().references(() => minutes.id, { onDelete: 'cascade' }),
+  position: integer('position').notNull(),
+  heading: text('heading').notNull(),
+  presenter: text('presenter'),
+  discussion: text('discussion'),
+  resolution: text('resolution'),
+  outcome: text('outcome').default('noted').notNull(),
+});
+
+export const minutesRevisions = pgTable('minutes_revisions', {
+  id: serial('id').primaryKey(),
+  minutesId: integer('minutes_id').notNull().references(() => minutes.id, { onDelete: 'cascade' }),
+  editedBy: integer('edited_by').notNull().references(() => accounts.id),
+  editReason: text('edit_reason'),
+  previousData: text('previous_data').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const actionItems = pgTable('action_items', {
+  id: serial('id').primaryKey(),
+  minutesId: integer('minutes_id').references(() => minutes.id, { onDelete: 'set null' }),
+  description: text('description').notNull(),
+  ownerRole: text('owner_role'),
+  ownerPersonId: integer('owner_person_id').references(() => people.id),
+  dueDate: timestamp('due_date', { withTimezone: true }),
+  status: text('status').default('open').notNull(),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const deptReports = pgTable('dept_reports', {
+  id: serial('id').primaryKey(),
+  role: text('role').notNull(),
+  title: text('title').notNull(),
+  period: text('period'),
+  highlights: text('highlights'),
+  challenges: text('challenges'),
+  recommendations: text('recommendations'),
+  status: text('status').default('submitted').notNull(),
+  createdBy: integer('created_by').notNull().references(() => accounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const deptReportRevisions = pgTable('dept_report_revisions', {
+  id: serial('id').primaryKey(),
+  reportId: integer('report_id').notNull().references(() => deptReports.id, { onDelete: 'cascade' }),
+  editedBy: integer('edited_by').notNull().references(() => accounts.id),
+  editReason: text('edit_reason'),
+  previousData: text('previous_data').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
