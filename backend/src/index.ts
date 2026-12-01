@@ -7,6 +7,7 @@ import { targetRoutes } from './routes/targets';
 import { reportRoutes } from './routes/reports';
 import { treasuryRoutes } from './routes/treasury';
 import { adminRoutes } from './routes/admin';
+import { reportEditRoutes } from './routes/reportEdits';
 import { requireSession, requireOnboarded } from './middleware/auth';
 import { AppEnv } from './types';
 
@@ -24,6 +25,7 @@ app.route('/api/targets', targetRoutes);
 app.use('/api/*', requireOnboarded);
 app.route('/api/people', peopleRoutes);
 app.route('/api/reports', reportRoutes);
+app.route('/api/reports', reportEditRoutes);
 app.route('/api/treasury', treasuryRoutes);
 app.route('/api/admin', adminRoutes);
 
