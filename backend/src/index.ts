@@ -7,6 +7,7 @@ import { targetRoutes } from './routes/targets';
 import { reportRoutes } from './routes/reports';
 import { treasuryRoutes } from './routes/treasury';
 import { adminRoutes } from './routes/admin';
+import { deptReportRoutes } from './routes/deptReports';
 import { minutesRoutes } from './routes/minutes';
 import { eventRoutes } from './routes/events';
 import { reportEditRoutes } from './routes/reportEdits';
@@ -31,6 +32,7 @@ app.route('/api/reports', reportEditRoutes);
 app.route('/api/treasury', treasuryRoutes);
 app.route('/api/admin', adminRoutes);
 app.route('/api/minutes', minutesRoutes);
+app.route('/api/dept-reports', deptReportRoutes);
 app.route('/api/events', eventRoutes);
 
 export default app;

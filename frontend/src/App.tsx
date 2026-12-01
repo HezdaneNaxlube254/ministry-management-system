@@ -7,6 +7,8 @@ import { Reports } from './pages/Reports';
 import { Treasury } from './pages/Treasury';
 import { People } from './pages/People';
 import { ChairAdmin } from './pages/ChairAdmin';
+import { Events } from './pages/Events';
+import { Minutes } from './pages/Minutes';
 
 export default function App() {
   return (
@@ -21,6 +23,8 @@ export default function App() {
           <Route path="treasury" element={<Treasury />} />
           <Route path="people" element={<People />} />
           <Route path="admin-panel" element={<ChairAdmin />} />
+          <Route path="events" element={<Events />} />
+          <Route path="minutes" element={<Minutes />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/login" replace />} />

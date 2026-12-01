@@ -14,6 +14,9 @@ export function AdminLayout() {
 
   const closeMenu = () => setIsMenuOpen(false);
 
+  const isExec = ['chair', 'patron', 'vc', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'].includes(role || '');
+  const canSeeEvents = ['chair', 'patron', 'prayer-sec', 'dad', 'mum', 'secretary'].includes(role || '');
+
   const navLinks = (
     <>
       <Link to="/admin" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
@@ -31,7 +34,17 @@ export function AdminLayout() {
       )}
       {role !== 'treasurer' && role !== 'facilitator' && (
         <Link to="/admin/reports" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          Reports
+          Ministration Reports
+        </Link>
+      )}
+      {canSeeEvents && (
+        <Link to="/admin/events" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          Events
+        </Link>
+      )}
+      {isExec && (
+        <Link to="/admin/minutes" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          Minutes
         </Link>
       )}
       {role !== 'facilitator' && (
