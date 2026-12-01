@@ -44,7 +44,7 @@ authRoutes.post('/login', async (c) => {
   setCookie(c, 'session', token, {
     httpOnly: true,
     secure: true,
-    sameSite: 'None',
+    sameSite: 'Lax',
     maxAge: 60 * 60 * 24 * 7,
     path: '/',
   });
