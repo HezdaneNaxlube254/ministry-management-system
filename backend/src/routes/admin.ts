@@ -82,27 +82,43 @@ adminRoutes.post('/schools', async (c) => {
   const body = await c.req.json();
   if (!body.name || !body.code) return c.json({ error: 'name and code required' }, 400);
   const db = getDb();
+
+  // Step 1: Create school
+  let school;
   try {
-    const [school] = await db.insert(schools).values({
+    [school] = await db.insert(schools).values({
       name: body.name,
       code: body.code,
       isActive: true,
     }).returning();
+    console.log('School created:', school.id, school.name, school.code);
+  } catch (e: any) {
+    return c.json({ error: 'School creation failed: ' + e.message }, 409);
+  }
 
-    // Auto-create facilitator account
+  // Step 2: Create facilitator account
+  try {
     const hash = await hasher.hash('ministry2026');
-    await db.insert(accounts).values({
+    console.log('Hash generated, length:', hash.length);
+
+    const [account] = await db.insert(accounts).values({
       username: body.code,
       passwordHash: hash,
       role: 'facilitator',
-      displayName: `${body.name} Facilitator`,
+      displayName: body.name + ' Facilitator',
       mustChangePassword: true,
-    });
-
-    return c.json({ school, facilitatorCreated: true }, 201);
+    }).returning();
+    console.log('Facilitator account created:', account.id, account.username);
   } catch (e: any) {
-    return c.json({ error: e.message }, 409);
+    // Roll back the school since account creation failed
+    console.error('Facilitator creation failed:', e.message);
+    try {
+      await db.delete(schools).where(eq(schools.id, school.id));
+    } catch {}
+    return c.json({ error: 'Facilitator account creation failed: ' + e.message }, 500);
   }
+
+  return c.json({ school, facilitatorCreated: true }, 201);
 });
 
 adminRoutes.put('/schools/:id/toggle', async (c) => {
