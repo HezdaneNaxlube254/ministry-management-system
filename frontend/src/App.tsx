@@ -8,6 +8,7 @@ import { Treasury } from './pages/Treasury';
 import { People } from './pages/People';
 import { ChairAdmin } from './pages/ChairAdmin';
 import { ChairPasswordRequests } from './pages/ChairPasswordRequests';
+import { AuditLog } from './pages/AuditLog';
 import { Events } from './pages/Events';
 import { Minutes } from './pages/Minutes';
 
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="people" element={<People />} />
           <Route path="admin-panel" element={<ChairAdmin />} />
           <Route path="password-requests" element={<ChairPasswordRequests />} />
+          <Route path="audit-log" element={<AuditLog />} />
           <Route path="events" element={<Events />} />
           <Route path="minutes" element={<Minutes />} />
         </Route>
