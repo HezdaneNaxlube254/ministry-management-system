@@ -7,6 +7,7 @@ import { targetRoutes } from './routes/targets';
 import { reportRoutes } from './routes/reports';
 import { treasuryRoutes } from './routes/treasury';
 import { adminRoutes } from './routes/admin';
+import { passwordMgmtRoutes } from './routes/passwordMgmt';
 import { deptReportRoutes } from './routes/deptReports';
 import { minutesRoutes } from './routes/minutes';
 import { eventRoutes } from './routes/events';
@@ -20,7 +21,15 @@ app.use('*', logger());
 app.use('*', cors({ origin: (origin) => origin ?? '*', credentials: true }));
 
 app.get('/api/health', (c) => c.json({ status: 'ok' }));
+
+// Public password reset request endpoints
 app.route('/api/auth', authRoutes);
+
+app.route('/api/password', passwordMgmtRoutes);
+
+app.route('/api/password', passwordMgmtRoutes);
+
+app.route('/api/password', passwordMgmtRoutes);
 
 app.use('/api/*', requireSession);
 app.route('/api/targets', targetRoutes);
