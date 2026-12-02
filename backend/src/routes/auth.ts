@@ -29,7 +29,7 @@ authRoutes.post('/login', async (c) => {
   if (!valid) return c.json({ error: 'Invalid username or password' }, 401);
 
   const token = generateSessionToken();
-  const tokenHash = hashSessionToken(token);
+  const tokenHash = await hashSessionToken(token);
 
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + 7);
@@ -57,7 +57,7 @@ authRoutes.get('/me', async (c) => {
   const auth = c.req.header('Authorization');
   if (!auth?.startsWith('Bearer ')) return c.json({ error: 'Unauthorized' }, 401);
   const token = auth.slice(7);
-  const tokenHash = hashSessionToken(token);
+  const tokenHash = await hashSessionToken(token);
 
   const db = getDb();
   const [session] = await db.select({

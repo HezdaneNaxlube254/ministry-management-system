@@ -1,14 +1,9 @@
-// Password hashing that works in Node AND Cloudflare Workers.
-// Uses Web Crypto PBKDF2 for new hashes (universal compatibility).
-// Falls back to scrypt for legacy hashes so existing accounts still work.
+// Password hashing for Cloudflare Workers — Web Crypto PBKDF2 only
+// No Node-only imports — works in any environment
 
-import { scrypt, timingSafeEqual } from 'node:crypto';
-import { promisify } from 'node:util';
-
-const scryptAsync = promisify(scrypt);
 const encoder = new TextEncoder();
 
-async function pbkdf2(password: string, salt: Uint8Array, iterations = 100_000): Promise<string> {
+async function pbkdf2(password: string, salt: BufferSource, iterations = 100_000): Promise<string> {
   const keyMaterial = await crypto.subtle.importKey(
     'raw',
     encoder.encode(password),
@@ -28,7 +23,7 @@ async function pbkdf2(password: string, salt: Uint8Array, iterations = 100_000):
     .join('');
 }
 
-function hexToBytes(hex: string): Uint8Array {
+function hexToBytes(hex: string): BufferSource {
   const bytes = new Uint8Array(hex.length / 2);
   for (let i = 0; i < hex.length; i += 2) {
     bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
@@ -43,7 +38,6 @@ export interface PasswordHasher {
 
 export class NodeHasher implements PasswordHasher {
   async hash(password: string): Promise<string> {
-    // New PBKDF2 format: "pbkdf2:salt:key"
     const salt = new Uint8Array(16);
     crypto.getRandomValues(salt);
     const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -52,33 +46,21 @@ export class NodeHasher implements PasswordHasher {
   }
 
   async verify(password: string, storedHash: string): Promise<boolean> {
-    // New PBKDF2 format
-    if (storedHash.startsWith('pbkdf2:')) {
-      const parts = storedHash.split(':');
-      const saltHex = parts[1];
-      const keyHex = parts[2];
-      if (!saltHex || !keyHex) return false;
+    if (!storedHash.startsWith('pbkdf2:')) return false;
 
-      const salt = hexToBytes(saltHex);
-      const computedHex = await pbkdf2(password, salt);
+    const parts = storedHash.split(':');
+    const saltHex = parts[1];
+    const keyHex = parts[2];
+    if (!saltHex || !keyHex) return false;
 
-      if (computedHex.length !== keyHex.length) return false;
-      let diff = 0;
-      for (let i = 0; i < computedHex.length; i++) {
-        diff |= computedHex.charCodeAt(i) ^ keyHex.charCodeAt(i);
-      }
-      return diff === 0;
+    const salt = hexToBytes(saltHex);
+    const computedHex = await pbkdf2(password, salt);
+
+    if (computedHex.length !== keyHex.length) return false;
+    let diff = 0;
+    for (let i = 0; i < computedHex.length; i++) {
+      diff |= computedHex.charCodeAt(i) ^ keyHex.charCodeAt(i);
     }
-
-    // Legacy scrypt format: "salt:key"
-    const [salt, key] = storedHash.split(':');
-    if (!salt || !key) return false;
-    try {
-      const keyBuffer = Buffer.from(key, 'hex');
-      const derivedKey = (await scryptAsync(password, salt, 64)) as Buffer;
-      return timingSafeEqual(keyBuffer, derivedKey);
-    } catch {
-      return false;
-    }
+    return diff === 0;
   }
 }

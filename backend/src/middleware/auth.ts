@@ -11,7 +11,7 @@ export async function requireSession(c: Context, next: Next) {
     return c.json({ error: 'Unauthorized' }, 401);
   }
   const token = auth.slice(7);
-  const tokenHash = hashSessionToken(token);
+  const tokenHash = await hashSessionToken(token);
 
   const db = getDb();
   const [session] = await db.select({
