@@ -27,9 +27,7 @@ app.route('/api/auth', authRoutes);
 
 app.route('/api/password', passwordMgmtRoutes);
 
-app.route('/api/password', passwordMgmtRoutes);
 
-app.route('/api/password', passwordMgmtRoutes);
 
 app.use('/api/*', requireSession);
 app.route('/api/targets', targetRoutes);
