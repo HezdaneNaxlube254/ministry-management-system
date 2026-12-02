@@ -19,7 +19,6 @@ export function ChairAdmin() {
   const [accounts, setAccounts] = useState<any[]>([]);
   const [schools, setSchools] = useState<any[]>([]);
   const [pendingTargets, setPendingTargets] = useState<any[]>([]);
-  const [passwordRequests, setPasswordRequests] = useState<any[]>([]);
   const [newUsername, setNewUsername] = useState('');
   const [newRole, setNewRole] = useState('facilitator');
   const [newDisplayName, setNewDisplayName] = useState('');
@@ -31,7 +30,6 @@ export function ChairAdmin() {
     authFetch('/api/admin/accounts', { credentials: 'include' }).then(r => r.json()).then(d => setAccounts(d.accounts || []));
     authFetch('/api/admin/schools', { credentials: 'include' }).then(r => r.json()).then(d => setSchools(d.schools || []));
     authFetch('/api/admin/targets/pending', { credentials: 'include' }).then(r => r.json()).then(d => setPendingTargets(d.targets || []));
-    fetch('/api/password/pending', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } }).then(r => r.json()).then(d => setPasswordRequests(d.requests || []));
   };
 
   useEffect(() => { loadAll(); }, []);
@@ -94,22 +92,6 @@ export function ChairAdmin() {
     loadAll();
   };
 
-  const handleApprovePasswordReset = async (id: number) => {
-    await fetch(`/api/password/${id}/approve`, {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
-    });
-    loadAll();
-  };
-
-  const handleRejectPasswordReset = async (id: number) => {
-    await fetch(`/api/password/${id}/reject`, {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
-    });
-    loadAll();
-  };
-
   const handleReject = async (id: number) => {
     await authFetch(`/api/admin/targets/${id}/reject`, { method: 'PUT', credentials: 'include' });
     loadAll();
@@ -124,15 +106,12 @@ export function ChairAdmin() {
       )}
 
       <div className="flex gap-2 mb-6 border-b overflow-x-auto">
-        {['accounts', 'schools', 'targets', 'password-requests'].map(t => (
+        {['accounts', 'schools', 'targets'].map(t => (
           <button key={t} onClick={() => setTab(t)}
             className={`px-4 py-2 font-medium whitespace-nowrap ${tab === t ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-500'}`}>
-            {t === 'password-requests' ? 'Password Requests' : t.charAt(0).toUpperCase() + t.slice(1)}
+            {t.charAt(0).toUpperCase() + t.slice(1)}
             {t === 'targets' && pendingTargets.length > 0 && (
               <span className="ml-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">{pendingTargets.length}</span>
-            )}
-            {t === 'password-requests' && passwordRequests.length > 0 && (
-              <span className="ml-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">{passwordRequests.length}</span>
             )}
           </button>
         ))}
@@ -255,84 +234,6 @@ export function ChairAdmin() {
                       </tr>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab === 'password-requests' && (
-        <div>
-          <h3 className="font-bold mb-3">Pending Password Reset Requests ({passwordRequests.length})</h3>
-          {passwordRequests.length === 0 ? (
-            <p className="text-gray-500">No pending password reset requests.</p>
-          ) : (
-            <div className="overflow-auto">
-              <table className="w-full text-sm border min-w-[600px]">
-                <thead className="bg-gray-100">
-                  <tr>
-                    <th className="p-2 text-left">Username</th>
-                    <th className="p-2 text-left">Role</th>
-                    <th className="p-2 text-left">Requested</th>
-                    <th className="p-2"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {passwordRequests.map(r => (
-                    <tr key={r.id} className="border-t">
-                      <td className="p-2 font-mono">{r.username}</td>
-                      <td className="p-2">{r.role}</td>
-                      <td className="p-2 text-gray-500">{new Date(r.requestedAt).toLocaleString()}</td>
-                      <td className="p-2 text-right space-x-2 whitespace-nowrap">
-                        <button onClick={() => handleApprovePasswordReset(r.id)} className="bg-green-600 text-white text-xs px-2 py-1 rounded">
-                          Approve (reset to ministry2026)
-                        </button>
-                        <button onClick={() => handleRejectPasswordReset(r.id)} className="bg-red-600 text-white text-xs px-2 py-1 rounded">
-                          Reject
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab === 'password-requests' && (
-        <div>
-          <h3 className="font-bold mb-3">Pending Password Reset Requests ({passwordRequests.length})</h3>
-          {passwordRequests.length === 0 ? (
-            <p className="text-gray-500">No pending password reset requests.</p>
-          ) : (
-            <div className="overflow-auto">
-              <table className="w-full text-sm border min-w-[600px]">
-                <thead className="bg-gray-100">
-                  <tr>
-                    <th className="p-2 text-left">Username</th>
-                    <th className="p-2 text-left">Role</th>
-                    <th className="p-2 text-left">Requested</th>
-                    <th className="p-2"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {passwordRequests.map((r: any) => (
-                    <tr key={r.id} className="border-t">
-                      <td className="p-2 font-mono">{r.username}</td>
-                      <td className="p-2">{r.role}</td>
-                      <td className="p-2 text-gray-500">{new Date(r.requestedAt).toLocaleString()}</td>
-                      <td className="p-2 text-right space-x-2 whitespace-nowrap">
-                        <button onClick={() => handleApprovePasswordReset(r.id)} className="bg-green-600 text-white text-xs px-2 py-1 rounded">
-                          Approve
-                        </button>
-                        <button onClick={() => handleRejectPasswordReset(r.id)} className="bg-red-600 text-white text-xs px-2 py-1 rounded">
-                          Reject
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
                 </tbody>
               </table>
             </div>
