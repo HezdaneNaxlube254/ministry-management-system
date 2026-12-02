@@ -43,7 +43,7 @@ authRoutes.post('/login', async (c) => {
   return c.json({
     message: 'Logged in',
     token,
-    user: { id: account.id, username: account.username, role: account.role },
+    user: { id: account.id, username: account.username, role: account.role, mustChangePassword: account.mustChangePassword },
   });
 });
 
@@ -64,6 +64,7 @@ authRoutes.get('/me', async (c) => {
     accountId: accounts.id,
     username: accounts.username,
     role: accounts.role,
+    mustChangePassword: accounts.mustChangePassword,
   })
   .from(sessions)
   .innerJoin(accounts, eq(sessions.accountId, accounts.id))
