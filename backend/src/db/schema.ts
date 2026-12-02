@@ -69,6 +69,8 @@ export const ministrationReports = pgTable('ministration_reports', {
   studentsPresent: integer('students_present').notNull(),
   ministersPresent: integer('ministers_present').notNull(),
   topic: text('topic'),
+  speaker: text('speaker'),
+  topicCovered: text('topic_covered'),
   challenges: text('challenges'),
   recommendations: text('recommendations'),
   lastEditedBy: integer('last_edited_by').references(() => accounts.id),
@@ -216,4 +218,24 @@ export const transactionItems = pgTable('transaction_items', {
   transactionId: integer('transaction_id').notNull().references(() => transactions.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   amount: integer('amount').notNull(),
+});
+
+export const auditLog = pgTable('audit_log', {
+  id: serial('id').primaryKey(),
+  actorAccountId: integer('actor_account_id').references(() => accounts.id),
+  action: text('action').notNull(),
+  targetType: text('target_type'),
+  targetId: integer('target_id'),
+  metadata: text('metadata'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const passwordResetRequests = pgTable('password_reset_requests', {
+  id: serial('id').primaryKey(),
+  accountId: integer('account_id').notNull().references(() => accounts.id, { onDelete: 'cascade' }),
+  status: text('status').default('pending').notNull(),
+  requestedAt: timestamp('requested_at', { withTimezone: true }).defaultNow().notNull(),
+  approvedBy: integer('approved_by').references(() => accounts.id),
+  approvedAt: timestamp('approved_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
 });
