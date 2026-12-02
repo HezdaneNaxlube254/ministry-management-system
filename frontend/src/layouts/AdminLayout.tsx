@@ -27,6 +27,11 @@ export function AdminLayout() {
           Admin Panel
         </Link>
       )}
+      {(role === 'chair' || role === 'patron') && (
+        <Link to="/admin/password-requests" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          Password Requests
+        </Link>
+      )}
       {(role === 'treasurer' || role === 'chair') && (
         <Link to="/admin/treasury" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
           Treasury
