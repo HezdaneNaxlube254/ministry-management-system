@@ -702,40 +702,81 @@ export function Minutes() {
                 </div>
               )}
 
-              {/* Section 3 */}
-              {viewing.minutes.aob && (
+              {/* Section 3 — Agenda + Nested Actions */}
+              {viewing.agenda && viewing.agenda.length > 0 && (
                 <div>
                   <h3 className="font-bold text-base border-b pb-1 mb-2">3. Discussion & Decisions</h3>
-                  <div className="whitespace-pre-wrap ml-3">{viewing.minutes.aob}</div>
+                  <div className="ml-3 space-y-4">
+                    {viewing.agenda.map((ag: any, idx: number) => {
+                      // Filter actions for this agenda
+                      const agendaActions = (viewing.actions || []).filter((a: any) => a.agendaItemId === ag.id);
+                      return (
+                        <div key={ag.id}>
+                          <h4 className="font-semibold text-sm mb-1">{idx + 1}. {ag.heading}</h4>
+                          {ag.discussion && <p className="ml-3 whitespace-pre-wrap text-sm">{ag.discussion}</p>}
+                          {ag.resolution && <p className="ml-3 whitespace-pre-wrap text-sm mt-1"><strong>Resolution:</strong> {ag.resolution}</p>}
+                          {agendaActions.length > 0 && (
+                            <div className="ml-3 mt-2 pl-3 border-l-2 border-gray-400">
+                              <p className="text-xs font-semibold mb-1">Actions from this item:</p>
+                              <table className="w-full text-xs border-collapse">
+                                <thead>
+                                  <tr className="border-y border-gray-300">
+                                    <th className="p-1 text-left">Action</th>
+                                    <th className="p-1 text-left">Owner</th>
+                                    <th className="p-1 text-left">Due</th>
+                                    <th className="p-1 text-left">Status</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {agendaActions.map((a: any) => (
+                                    <tr key={a.id} className="border-b border-gray-200">
+                                      <td className="p-1">{a.description}</td>
+                                      <td className="p-1 capitalize">{a.assignedRole || '—'}</td>
+                                      <td className="p-1">{a.dueDate ? new Date(a.dueDate).toLocaleDateString() : '—'}</td>
+                                      <td className="p-1 capitalize">{a.reviewStatus || a.status}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
-              {/* Section 4 — Action Items as a proper table */}
-              {viewing.actions && viewing.actions.length > 0 && (
-                <div>
-                  <h3 className="font-bold text-base border-b pb-1 mb-2">4. Action Items</h3>
-                  <table className="w-full text-xs border-collapse">
-                    <thead>
-                      <tr className="border-y-2 border-black">
-                        <th className="p-1 text-left">Action Item</th>
-                        <th className="p-1 text-left">Owner</th>
-                        <th className="p-1 text-left">Due Date</th>
-                        <th className="p-1 text-left">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {viewing.actions.map((a: any) => (
-                        <tr key={a.id} className="border-b border-gray-300">
-                          <td className="p-1">{a.description}</td>
-                          <td className="p-1 capitalize">{a.assignedRole || a.ownerRole || '—'}</td>
-                          <td className="p-1">{a.dueDate ? new Date(a.dueDate).toLocaleDateString() : '—'}</td>
-                          <td className="p-1 capitalize">{a.reviewStatus || a.status}</td>
+              {/* Section 4 — General Action Items (not tied to any agenda) */}
+              {(() => {
+                const generalActions = (viewing.actions || []).filter((a: any) => !a.agendaItemId);
+                if (generalActions.length === 0) return null;
+                return (
+                  <div>
+                    <h3 className="font-bold text-base border-b pb-1 mb-2">4. General Action Items</h3>
+                    <table className="w-full text-xs border-collapse">
+                      <thead>
+                        <tr className="border-y-2 border-black">
+                          <th className="p-1 text-left">Action Item</th>
+                          <th className="p-1 text-left">Owner</th>
+                          <th className="p-1 text-left">Due Date</th>
+                          <th className="p-1 text-left">Status</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                      </thead>
+                      <tbody>
+                        {generalActions.map((a: any) => (
+                          <tr key={a.id} className="border-b border-gray-300">
+                            <td className="p-1">{a.description}</td>
+                            <td className="p-1 capitalize">{a.assignedRole || a.ownerRole || '—'}</td>
+                            <td className="p-1">{a.dueDate ? new Date(a.dueDate).toLocaleDateString() : '—'}</td>
+                            <td className="p-1 capitalize">{a.reviewStatus || a.status}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
 
               {/* Closing */}
               {viewing.minutes.closingPrayer && (
