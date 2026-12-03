@@ -60,7 +60,7 @@ export function Minutes() {
       closingPrayer: '',
       status: 'draft',
       mattersArising: [{ title: '', body: '' }],
-      agendas: [{ title: '', discussion: '', decision: '', openQuestion: '' }],
+      agendas: [{ title: '', discussion: '', decision: '', openQuestion: '', actions: [] }],
       execAttendance: EXEC_ROLES.map(r => ({ role: r.value, name: '', status: 'absent', reason: '' })),
       othersPresent: [],
       othersName: '',
@@ -84,7 +84,7 @@ export function Minutes() {
     const agendas = (data.minutes.aob || '').split(/\n\n/).filter(Boolean).map((block: string) => {
       const [first, ...rest] = block.split('\n');
       const title = (first || '').replace(/^\d+\.\s*/, '');
-      return { title, discussion: rest.join('\n'), decision: '', openQuestion: '' };
+      return { title, discussion: rest.join('\n'), decision: '', openQuestion: '', actions: [] };
     });
 
     setEditing({
@@ -219,11 +219,57 @@ export function Minutes() {
       });
     }
 
-    // Save actions
-    if (editing.actions && editing.actions.length > 0) {
+    // Save agenda items first (to get their IDs), then link actions
+    const agendaPayload = (editing.agendas || [])
+      .filter((a: any) => a.title || a.discussion)
+      .map((a: any) => ({
+        heading: a.title,
+        discussion: a.discussion,
+        resolution: a.decision ? `Decision: ${a.decision}${a.openQuestion ? `\nOpen: ${a.openQuestion}` : ''}` : null,
+        outcome: 'noted',
+      }));
+
+    let agendaIds: number[] = [];
+    if (agendaPayload.length > 0) {
+      const agendaRes = await authFetch(`/api/minutes/${id}/agenda`, {
+        method: 'POST',
+        body: JSON.stringify({ items: agendaPayload }),
+      });
+      const agendaData = await agendaRes.json();
+      agendaIds = agendaData.ids || [];
+    }
+
+    // Now save all actions — those with agendaIdx link to the created agenda ID
+    const allActions: any[] = [];
+    (editing.agendas || []).forEach((agenda: any, idx: number) => {
+      (agenda.actions || []).forEach((a: any) => {
+        if (a.description) {
+          allActions.push({
+            description: a.description,
+            assignedRole: a.assignedRole || null,
+            dueDate: a.dueDate || null,
+            agendaItemId: agendaIds[idx] || null,
+          });
+        }
+      });
+    });
+
+    // General actions (top-level, not tied to any agenda)
+    (editing.actions || []).forEach((a: any) => {
+      if (a.description) {
+        allActions.push({
+          description: a.description,
+          assignedRole: a.assignedRole || null,
+          dueDate: a.dueDate || null,
+          agendaItemId: null,
+        });
+      }
+    });
+
+    if (allActions.length > 0) {
       await authFetch(`/api/minutes/${id}/actions`, {
         method: 'POST',
-        body: JSON.stringify({ actions: editing.actions }),
+        body: JSON.stringify({ actions: allActions }),
       });
     }
 
@@ -249,7 +295,7 @@ export function Minutes() {
   };
   const removeMatter = (idx: number) => setEditing({ ...editing, mattersArising: editing.mattersArising.filter((_: any, i: number) => i !== idx) });
 
-  const addAgenda = () => setEditing({ ...editing, agendas: [...editing.agendas, { title: '', discussion: '', decision: '', openQuestion: '' }] });
+  const addAgenda = () => setEditing({ ...editing, agendas: [...editing.agendas, { title: '', discussion: '', decision: '', openQuestion: '', actions: [] }] });
   const updateAgenda = (idx: number, key: string, value: string) => {
     const updated = [...editing.agendas];
     updated[idx] = { ...updated[idx], [key]: value };
@@ -472,6 +518,44 @@ export function Minutes() {
                       <textarea value={a.discussion} onChange={e => updateAgenda(i, 'discussion', e.target.value)} placeholder="Brief summary of discussion" rows={2} className="w-full p-1 border rounded text-sm" />
                       <input value={a.decision} onChange={e => updateAgenda(i, 'decision', e.target.value)} placeholder="Decision made" className="w-full p-1 border rounded text-sm" />
                       <input value={a.openQuestion} onChange={e => updateAgenda(i, 'openQuestion', e.target.value)} placeholder="Open question / Risk (optional)" className="w-full p-1 border rounded text-sm" />
+
+                      {/* Per-agenda actions */}
+                      {(a.actions || []).map((act: any, ai: number) => (
+                        <div key={ai} className="ml-3 p-2 border-l-2 border-blue-300 bg-white grid grid-cols-1 md:grid-cols-4 gap-1">
+                          <input value={act.description} onChange={e => {
+                            const updated = [...editing.agendas];
+                            updated[i] = { ...a, actions: a.actions.map((x: any, xi: number) => xi === ai ? { ...x, description: e.target.value } : x) };
+                            setEditing({ ...editing, agendas: updated });
+                          }} placeholder="Action item" className="p-1 border rounded text-xs md:col-span-2" />
+                          <select value={act.assignedRole || ''} onChange={e => {
+                            const updated = [...editing.agendas];
+                            updated[i] = { ...a, actions: a.actions.map((x: any, xi: number) => xi === ai ? { ...x, assignedRole: e.target.value } : x) };
+                            setEditing({ ...editing, agendas: updated });
+                          }} className="p-1 border rounded text-xs">
+                            <option value="">Role...</option>
+                            {EXEC_ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                          </select>
+                          <div className="flex gap-1">
+                            <input type="date" value={act.dueDate || ''} onChange={e => {
+                              const updated = [...editing.agendas];
+                              updated[i] = { ...a, actions: a.actions.map((x: any, xi: number) => xi === ai ? { ...x, dueDate: e.target.value } : x) };
+                              setEditing({ ...editing, agendas: updated });
+                            }} className="flex-1 p-1 border rounded text-xs" />
+                            <button type="button" onClick={() => {
+                              const updated = [...editing.agendas];
+                              updated[i] = { ...a, actions: a.actions.filter((_: any, xi: number) => xi !== ai) };
+                              setEditing({ ...editing, agendas: updated });
+                            }} className="text-red-500 px-1">×</button>
+                          </div>
+                        </div>
+                      ))}
+                      <button type="button" onClick={() => {
+                        const updated = [...editing.agendas];
+                        updated[i] = { ...a, actions: [...(a.actions || []), { description: '', assignedRole: '', dueDate: '' }] };
+                        setEditing({ ...editing, agendas: updated });
+                      }} className="text-xs text-blue-600 hover:underline">
+                        + Add Action for this agenda item
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -565,10 +649,40 @@ export function Minutes() {
               {/* Attendance */}
               <div>
                 <strong className="block mb-1">Attendance:</strong>
-                <div className="ml-3 space-y-1 text-xs">
-                  <div><strong>Present:</strong> {(viewing.attendees || []).filter((a: any) => a.category === 'present').map((a: any) => a.name).join(', ') || '—'}</div>
-                  <div><strong>Absent with Apology:</strong> {(viewing.attendees || []).filter((a: any) => a.category === 'apology').map((a: any) => `${a.name}${a.reason ? ` (${a.reason})` : ''}`).join(', ') || '—'}</div>
-                  <div><strong>Absent:</strong> {(viewing.attendees || []).filter((a: any) => a.category === 'absent').map((a: any) => a.name).join(', ') || '—'}</div>
+                <div className="ml-3 space-y-2 text-xs">
+                  <div>
+                    <strong>Present:</strong>
+                    {(() => {
+                      const present = (viewing.attendees || []).filter((a: any) => a.category === 'present');
+                      return present.length > 0 ? (
+                        <ol className="list-decimal list-inside ml-3">
+                          {present.map((a: any, i: number) => <li key={i}>{a.name}</li>)}
+                        </ol>
+                      ) : <span> —</span>;
+                    })()}
+                  </div>
+                  <div>
+                    <strong>Absent with Apology:</strong>
+                    {(() => {
+                      const apologies = (viewing.attendees || []).filter((a: any) => a.category === 'apology');
+                      return apologies.length > 0 ? (
+                        <ol className="list-decimal list-inside ml-3">
+                          {apologies.map((a: any, i: number) => <li key={i}>{a.name}{a.reason ? ` (${a.reason})` : ''}</li>)}
+                        </ol>
+                      ) : <span> —</span>;
+                    })()}
+                  </div>
+                  <div>
+                    <strong>Absent:</strong>
+                    {(() => {
+                      const absent = (viewing.attendees || []).filter((a: any) => a.category === 'absent');
+                      return absent.length > 0 ? (
+                        <ol className="list-decimal list-inside ml-3">
+                          {absent.map((a: any, i: number) => <li key={i}>{a.name}</li>)}
+                        </ol>
+                      ) : <span> —</span>;
+                    })()}
+                  </div>
                 </div>
               </div>
 

@@ -206,6 +206,7 @@ minutesRoutes.post('/:id/agenda', async (c) => {
 
   await db.delete(minutesAgendaItems).where(eq(minutesAgendaItems.minutesId, id));
 
+  let createdIds: number[] = [];
   if (body.items && body.items.length > 0) {
     const rows = body.items.map((a: any, i: number) => ({
       minutesId: id,
@@ -216,10 +217,11 @@ minutesRoutes.post('/:id/agenda', async (c) => {
       resolution: a.resolution || null,
       outcome: a.outcome || 'noted',
     }));
-    await db.insert(minutesAgendaItems).values(rows);
+    const inserted = await db.insert(minutesAgendaItems).values(rows).returning({ id: minutesAgendaItems.id });
+    createdIds = inserted.map((r: any) => r.id);
   }
 
-  return c.json({ message: 'Agenda updated' });
+  return c.json({ message: 'Agenda updated', ids: createdIds });
 });
 
 // Add action items (bulk)
