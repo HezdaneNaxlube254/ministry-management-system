@@ -231,8 +231,10 @@ minutesRoutes.post('/:id/actions', async (c) => {
       description: a.description,
       ownerRole: a.ownerRole || null,
       ownerPersonId: a.ownerPersonId || null,
+      assignedRole: a.assignedRole || a.ownerRole || null,
       dueDate: a.dueDate ? new Date(a.dueDate) : null,
-      status: 'open',
+      status: 'pending',
+      reviewStatus: 'pending',
     }));
     await db.insert(actionItems).values(rows);
   }
