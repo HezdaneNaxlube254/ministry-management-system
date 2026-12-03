@@ -168,7 +168,11 @@ export const actionItems = pgTable('action_items', {
   ownerRole: text('owner_role'),
   ownerPersonId: integer('owner_person_id').references(() => people.id),
   dueDate: timestamp('due_date', { withTimezone: true }),
-  status: text('status').default('open').notNull(),
+  status: text('status').default('pending').notNull(),
+  assignedRole: text('assigned_role'),
+  reviewStatus: text('review_status').default('pending').notNull(),
+  reviewedBy: integer('reviewed_by').references(() => accounts.id),
+  reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
   completedAt: timestamp('completed_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
