@@ -94,6 +94,11 @@ actionItemsRoutes.put('/:id/review', async (c) => {
     return c.json({ error: 'decision must be approve or send_back' }, 400);
   }
 
+  // Send-back requires a reason
+  if (body.decision === 'send_back' && (!body.comment || body.comment.trim().length < 5)) {
+    return c.json({ error: 'A reason (min 5 chars) is required when sending back an action item' }, 400);
+  }
+
   const db = getDb();
   const [action] = await db.select().from(actionItems).where(eq(actionItems.id, id));
   if (!action) return c.json({ error: 'Not found' }, 404);

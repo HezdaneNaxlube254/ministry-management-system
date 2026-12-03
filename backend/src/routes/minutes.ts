@@ -42,7 +42,15 @@ minutesRoutes.get('/:id', async (c) => {
 
   const attendees = await db.select().from(minutesAttendees).where(eq(minutesAttendees.minutesId, id));
   const agenda = await db.select().from(minutesAgendaItems).where(eq(minutesAgendaItems.minutesId, id)).orderBy(minutesAgendaItems.position);
-  const actions = await db.select().from(actionItems).where(eq(actionItems.minutesId, id));
+  const actions = await db.select({
+    id: actionItems.id,
+    description: actionItems.description,
+    assignedRole: actionItems.assignedRole,
+    agendaItemId: actionItems.agendaItemId,
+    dueDate: actionItems.dueDate,
+    status: actionItems.status,
+    reviewStatus: actionItems.reviewStatus,
+  }).from(actionItems).where(eq(actionItems.minutesId, id));
   const revisions = await db.select().from(minutesRevisions).where(eq(minutesRevisions.minutesId, id)).orderBy(desc(minutesRevisions.createdAt));
 
   return c.json({ minutes: m, attendees, agenda, actions, revisions });
@@ -228,6 +236,7 @@ minutesRoutes.post('/:id/actions', async (c) => {
   if (body.actions && body.actions.length > 0) {
     const rows = body.actions.map((a: any) => ({
       minutesId: id,
+      agendaItemId: a.agendaItemId || null,
       description: a.description,
       ownerRole: a.ownerRole || null,
       ownerPersonId: a.ownerPersonId || null,
