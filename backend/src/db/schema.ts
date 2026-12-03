@@ -164,6 +164,7 @@ export const minutesRevisions = pgTable('minutes_revisions', {
 export const actionItems = pgTable('action_items', {
   id: serial('id').primaryKey(),
   minutesId: integer('minutes_id').references(() => minutes.id, { onDelete: 'set null' }),
+  agendaItemId: integer('agenda_item_id').references(() => minutesAgendaItems.id, { onDelete: 'set null' }),
   description: text('description').notNull(),
   ownerRole: text('owner_role'),
   ownerPersonId: integer('owner_person_id').references(() => people.id),
