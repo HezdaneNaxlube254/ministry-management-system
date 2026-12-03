@@ -37,6 +37,11 @@ export function AdminLayout() {
           Audit Log
         </Link>
       )}
+      {(role === 'chair' || role === 'patron') && (
+        <Link to="/admin/action-review" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          Action Review
+        </Link>
+      )}
       {(role === 'treasurer' || role === 'chair') && (
         <Link to="/admin/treasury" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
           Treasury

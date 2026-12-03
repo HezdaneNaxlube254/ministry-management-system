@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { authJson } from '../lib/api';
+import { MyActions } from './MyActions';
 
 export function AdminDashboard() {
   const [reports, setReports] = useState<any[]>([]);
@@ -34,6 +35,7 @@ export function AdminDashboard() {
           <p className="text-2xl font-bold">{reports.length}</p>
         </div>
       </div>
+      <MyActions />
     </div>
   );
 }
