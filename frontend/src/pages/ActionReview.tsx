@@ -38,15 +38,31 @@ export function ActionReview() {
 
   useEffect(() => { load(); }, []);
 
-  const handleReview = async (id: number, decision: 'approve' | 'send_back') => {
-    const comment = decision === 'send_back' ? prompt('Why is this being sent back?') : null;
-    if (decision === 'send_back' && !comment) return;
+  const [reviewDialog, setReviewDialog] = useState<{ id: number; decision: 'approve' | 'send_back' } | null>(null);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
+  const handleReview = (id: number, decision: 'approve' | 'send_back') => {
+    if (decision === 'approve') {
+      // Approve needs no reason — just submit
+      submitReview(id, 'approve', null);
+    } else {
+      // Send back needs reason — open dialog
+      setReviewDialog({ id, decision });
+      setReviewComment('');
+    }
+  };
+
+  const submitReview = async (id: number, decision: 'approve' | 'send_back', comment: string | null) => {
+    setSubmitting(true);
     const res = await authFetch(`/api/actions/${id}/review`, {
       method: 'PUT',
       body: JSON.stringify({ decision, comment }),
     });
+    setSubmitting(false);
     if (res.ok) {
+      setReviewDialog(null);
+      setReviewComment('');
       load();
     } else {
       const err = await res.json();
@@ -133,6 +149,47 @@ export function ActionReview() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {reviewDialog && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 className="text-lg font-bold mb-2">Send Back — Reason Required</h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Explain why this action is being sent back. The assignee will see this reason.
+            </p>
+            <textarea
+              value={reviewComment}
+              onChange={(e) => setReviewComment(e.target.value)}
+              placeholder="Type reason (min 5 characters)..."
+              rows={4}
+              className="w-full p-2 border rounded text-sm mb-4"
+              autoFocus
+            />
+            <div className="flex gap-2">
+              <button
+                onClick={() => { setReviewDialog(null); setReviewComment(''); }}
+                className="flex-1 bg-gray-200 p-2 rounded"
+                disabled={submitting}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (reviewComment.trim().length < 5) {
+                    alert('Reason must be at least 5 characters');
+                    return;
+                  }
+                  submitReview(reviewDialog.id, 'send_back', reviewComment.trim());
+                }}
+                className="flex-1 bg-red-600 text-white p-2 rounded disabled:bg-gray-400"
+                disabled={submitting || reviewComment.trim().length < 5}
+              >
+                {submitting ? 'Sending...' : 'Send Back'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
