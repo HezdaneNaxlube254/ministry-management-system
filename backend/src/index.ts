@@ -13,6 +13,7 @@ import { deptReportRoutes } from './routes/deptReports';
 import { minutesRoutes } from './routes/minutes';
 import { actionItemsRoutes } from './routes/actionItems';
 import { messagesRoutes } from './routes/messages';
+import { osChallengesRoutes } from './routes/osChallenges';
 import { eventRoutes } from './routes/events';
 import { reportEditRoutes } from './routes/reportEdits';
 import { requireSession, requireOnboarded } from './middleware/auth';
@@ -45,6 +46,7 @@ app.route('/api/admin/audit-log', auditRoute);
 app.route('/api/minutes', minutesRoutes);
 app.route('/api/actions', actionItemsRoutes);
 app.route('/api/messages', messagesRoutes);
+app.route('/api/os-challenges', osChallengesRoutes);
 app.route('/api/dept-reports', deptReportRoutes);
 app.route('/api/events', eventRoutes);
 
