@@ -244,3 +244,34 @@ export const passwordResetRequests = pgTable('password_reset_requests', {
   approvedAt: timestamp('approved_at', { withTimezone: true }),
   completedAt: timestamp('completed_at', { withTimezone: true }),
 });
+
+export const conversations = pgTable('conversations', {
+  id: serial('id').primaryKey(),
+  participantAId: integer('participant_a_id').notNull().references(() => accounts.id, { onDelete: 'cascade' }),
+  participantBId: integer('participant_b_id').notNull().references(() => accounts.id, { onDelete: 'cascade' }),
+  lastMessageAt: timestamp('last_message_at', { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const messages = pgTable('messages', {
+  id: serial('id').primaryKey(),
+  conversationId: integer('conversation_id').notNull().references(() => conversations.id, { onDelete: 'cascade' }),
+  senderId: integer('sender_id').notNull().references(() => accounts.id),
+  body: text('body').notNull(),
+  readAt: timestamp('read_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const osChallenges = pgTable('os_challenges', {
+  id: serial('id').primaryKey(),
+  schoolId: integer('school_id').references(() => schools.id),
+  date: timestamp('date', { withTimezone: true }).notNull(),
+  description: text('description').notNull(),
+  category: text('category').notNull(),
+  severity: text('severity').default('medium').notNull(),
+  actionTaken: text('action_taken'),
+  status: text('status').default('open').notNull(),
+  resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  createdBy: integer('created_by').notNull().references(() => accounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
