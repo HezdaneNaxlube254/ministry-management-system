@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { authJson } from '../lib/api';
 import { MyActions } from './MyActions';
+import { RoleDashboard } from './RoleDashboard';
 
 export function AdminDashboard() {
   const [reports, setReports] = useState<any[]>([]);
@@ -25,6 +26,7 @@ export function AdminDashboard() {
 
   return (
     <div className="space-y-6">
+      <RoleDashboard />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-white p-4 rounded shadow border-l-4 border-green-500">
           <p className="text-gray-500 text-sm">Total Income</p>
