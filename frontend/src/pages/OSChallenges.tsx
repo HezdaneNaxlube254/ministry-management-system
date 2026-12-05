@@ -266,8 +266,8 @@ export function OSChallenges() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold mb-1">Description / Summary</label>
-                <textarea name="description" required defaultValue={editing?.description || ''} rows={2} placeholder="Brief summary of the event" className="w-full p-2 border rounded text-sm" />
+                <label className="block text-xs font-semibold mb-1">Weekend Challenge Name</label>
+                <input name="description" required defaultValue={editing?.description || ''} placeholder="e.g. Kimabaria Weekend Challenge" className="w-full p-2 border rounded text-sm" />
               </div>
 
               <div>
