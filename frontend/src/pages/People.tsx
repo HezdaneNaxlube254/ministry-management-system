@@ -5,6 +5,14 @@ import { authJson } from '../lib/api';
 export function People() {
   const [people, setPeople] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const role = localStorage.getItem('userRole') || '';
+  const isExec = ['chair', 'patron', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'].includes(role);
+  const [showRegister, setShowRegister] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [registerError, setRegisterError] = useState('');
+  const [registering, setRegistering] = useState(false);
+  const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
 
   useEffect(() => {
     authJson<{ results: any[] }>('/api/people/search?q=')
@@ -12,6 +20,40 @@ export function People() {
       .catch(() => setPeople([]))
       .finally(() => setLoading(false));
   }, []);
+
+  const handleRegister = async (force: boolean) => {
+    if (!newName.trim()) { setRegisterError('Name is required'); return; }
+    setRegistering(true);
+    setRegisterError('');
+    setDuplicateWarning(null);
+
+    try {
+      const res = await fetch('/api/people/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token'),
+        },
+        body: JSON.stringify({ fullName: newName.trim(), phone: newPhone.trim() || null, force }),
+      });
+
+      if (res.status === 409) {
+        const data = await res.json();
+        setDuplicateWarning(data.warning || 'Similar name found');
+      } else if (res.ok) {
+        setShowRegister(false);
+        setNewName('');
+        setNewPhone('');
+        setDuplicateWarning(null);
+        window.location.reload();
+      } else {
+        const err = await res.json();
+        setRegisterError(err.error || 'Failed to register');
+      }
+    } finally {
+      setRegistering(false);
+    }
+  };
 
   const handleWhatsApp = (phone: string, name: string) => {
     if (!phone) return alert('No phone number saved for ' + name);
@@ -22,7 +64,14 @@ export function People() {
 
   return (
     <div className="bg-white p-4 md:p-6 rounded-lg shadow">
-      <h2 className="text-xl font-bold mb-4">Member Registry ({people.length})</h2>
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-bold">Member Registry ({people.length})</h2>
+        {isExec && (
+          <button onClick={() => setShowRegister(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium">
+            + Register Member
+          </button>
+        )}
+      </div>
       <div className="overflow-auto">
         <table className="w-full text-left border-collapse min-w-[600px]">
           <thead>
@@ -54,6 +103,45 @@ export function People() {
           </tbody>
         </table>
       </div>
+
+      {showRegister && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 className="text-lg font-bold mb-4">Register New Member</h3>
+
+            {registerError && <div className="bg-red-50 text-red-700 p-2 rounded mb-3 text-sm">{registerError}</div>}
+            {duplicateWarning && (
+              <div className="bg-yellow-50 border border-yellow-200 p-3 rounded mb-3 text-sm">
+                <p className="text-yellow-800">⚠️ {duplicateWarning}</p>
+                <p className="text-xs text-gray-600 mt-1">Is this a different person?</p>
+                <div className="flex gap-2 mt-2">
+                  <button type="button" onClick={() => setDuplicateWarning(null)} className="flex-1 bg-gray-200 text-xs p-1 rounded">No, let me check</button>
+                  <button type="button" onClick={() => handleRegister(true)} className="flex-1 bg-yellow-600 text-white text-xs p-1 rounded">Yes, add anyway</button>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">Full Name *</label>
+                <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. John Mwangi" className="w-full p-2 border rounded text-sm" autoFocus />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Phone (optional)</label>
+                <input type="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="e.g. 254712345678" className="w-full p-2 border rounded text-sm" />
+                <p className="text-xs text-gray-500 mt-1">Format: 254XXXXXXXXX (no + or spaces)</p>
+              </div>
+            </div>
+
+            <div className="flex gap-2 mt-4">
+              <button onClick={() => { setShowRegister(false); setNewName(''); setNewPhone(''); setDuplicateWarning(null); }} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+              <button onClick={() => handleRegister(false)} disabled={registering} className="flex-1 bg-blue-600 text-white p-2 rounded disabled:bg-gray-400">
+                {registering ? 'Registering...' : 'Register'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
