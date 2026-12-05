@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import { peopleService } from '../features/people/service';
+import { AppEnv } from '../types';
 
-export const peopleRoutes = new Hono();
+export const peopleRoutes = new Hono<AppEnv>();
 
 peopleRoutes.get('/search', async (c) => {
   const query = c.req.query('q') || '';
