@@ -26,9 +26,12 @@ export const people = pgTable('people', {
   normalizedName: text('normalized_name').notNull(),
   phone: text('phone').unique(),
   memberType: text('member_type').default('new').notNull(),
-  yearOfStudy: text('year_of_study'),
+  yearOfStudy: text('year_of_study').notNull(),
   status: text('status').default('active').notNull(),
   joinedAt: timestamp('joined_at', { withTimezone: true }).defaultNow().notNull(),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  deletedBy: integer('deleted_by').references(() => accounts.id),
+  deleteReason: text('delete_reason'),
 });
 
 export const targets = pgTable('targets', {
