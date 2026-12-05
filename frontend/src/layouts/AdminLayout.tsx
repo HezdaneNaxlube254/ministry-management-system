@@ -1,6 +1,6 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { Home, MessageSquare, Target, DollarSign, Calendar, AlertTriangle, Settings, CheckSquare, ScrollText, Key, LogOut, Menu, X } from 'lucide-react';
+import { Home, MessageSquare, Target, DollarSign,  AlertTriangle, Calendar, Settings, CheckSquare, ScrollText, Key, LogOut, Menu, X } from 'lucide-react';
 
 export function AdminLayout() {
   const navigate = useNavigate();
@@ -69,6 +69,12 @@ export function AdminLayout() {
             </div>
           </>
         )}
+      {['chair', 'patron', 'mum', 'vc', 'dad', 'secretary'].includes(role || '') && (
+        <Link to="/admin/calendar" onClick={closeMenu} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          <Calendar size={18} />
+          <span>Calendar</span>
+        </Link>
+      )}
       </nav>
 
       <main className="max-w-6xl mx-auto px-3 md:px-6 pb-12 print:max-w-none print:p-0">
