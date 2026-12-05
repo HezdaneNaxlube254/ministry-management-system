@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
-import { eq, desc, and } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 import { getDb } from '../db/client';
-import { osChallenges, schools, osChallengeAttendance, people } from '../db/schema';
+import { osChallenges, schools } from '../db/schema';
 import { logAction } from '../lib/audit';
 import { AppEnv } from '../types';
 
@@ -9,12 +9,10 @@ export const osChallengesRoutes = new Hono<AppEnv>();
 
 const OS_ROLES = ['os', 'chair', 'patron'];
 
-// List all challenges (OS/Chair/Patron)
 osChallengesRoutes.get('/', async (c) => {
   const role = c.get('role');
-  if (!OS_ROLES.includes(role)) {
-    return c.json({ error: 'Forbidden' }, 403);
-  }
+  if (!OS_ROLES.includes(role)) return c.json({ error: 'Forbidden' }, 403);
+
   const db = getDb();
   const list = await db.select({
     id: osChallenges.id,
@@ -27,6 +25,13 @@ osChallengesRoutes.get('/', async (c) => {
     actionTaken: osChallenges.actionTaken,
     status: osChallenges.status,
     resolvedAt: osChallenges.resolvedAt,
+    topicTackled: osChallenges.topicTackled,
+    eventNature: osChallenges.eventNature,
+    mentorshipTopics: osChallenges.mentorshipTopics,
+    questionsTackled: osChallenges.questionsTackled,
+    hardQuestions: osChallenges.hardQuestions,
+    ministerChallenges: osChallenges.ministerChallenges,
+    recommendations: osChallenges.recommendations,
     createdAt: osChallenges.createdAt,
   })
     .from(osChallenges)
@@ -36,7 +41,6 @@ osChallengesRoutes.get('/', async (c) => {
   return c.json({ challenges: list });
 });
 
-// Create challenge (OS only)
 osChallengesRoutes.post('/', async (c) => {
   const role = c.get('role');
   const accountId = c.get('accountId');
@@ -44,7 +48,7 @@ osChallengesRoutes.post('/', async (c) => {
 
   const body = await c.req.json();
   if (!body.date || !body.description || !body.category) {
-    return c.json({ error: 'date, description, and category are required' }, 400);
+    return c.json({ error: 'date, description, category required' }, 400);
   }
 
   const db = getDb();
@@ -56,6 +60,13 @@ osChallengesRoutes.post('/', async (c) => {
     severity: body.severity || 'medium',
     actionTaken: body.actionTaken || null,
     status: body.status || 'open',
+    topicTackled: body.topicTackled || null,
+    eventNature: body.eventNature || null,
+    mentorshipTopics: body.mentorshipTopics || null,
+    questionsTackled: body.questionsTackled || null,
+    hardQuestions: body.hardQuestions || null,
+    ministerChallenges: body.ministerChallenges || null,
+    recommendations: body.recommendations || null,
     createdBy: accountId,
   }).returning();
 
@@ -69,7 +80,6 @@ osChallengesRoutes.post('/', async (c) => {
   return c.json({ challenge }, 201);
 });
 
-// Update challenge (status, action, resolution date)
 osChallengesRoutes.put('/:id', async (c) => {
   const role = c.get('role');
   const accountId = c.get('accountId');
@@ -86,6 +96,13 @@ osChallengesRoutes.put('/:id', async (c) => {
   if (body.actionTaken !== undefined) updates.actionTaken = body.actionTaken;
   if (body.status !== undefined) updates.status = body.status;
   if (body.severity !== undefined) updates.severity = body.severity;
+  if (body.topicTackled !== undefined) updates.topicTackled = body.topicTackled;
+  if (body.eventNature !== undefined) updates.eventNature = body.eventNature;
+  if (body.mentorshipTopics !== undefined) updates.mentorshipTopics = body.mentorshipTopics;
+  if (body.questionsTackled !== undefined) updates.questionsTackled = body.questionsTackled;
+  if (body.hardQuestions !== undefined) updates.hardQuestions = body.hardQuestions;
+  if (body.ministerChallenges !== undefined) updates.ministerChallenges = body.ministerChallenges;
+  if (body.recommendations !== undefined) updates.recommendations = body.recommendations;
   if (body.status === 'resolved') updates.resolvedAt = new Date();
   if (body.status === 'open') updates.resolvedAt = null;
 
@@ -100,46 +117,4 @@ osChallengesRoutes.put('/:id', async (c) => {
   });
 
   return c.json({ challenge: updated });
-});
-
-// Get attendance for a challenge
-osChallengesRoutes.get('/:id/attendance', async (c) => {
-  const role = c.get('role');
-  if (!OS_ROLES.includes(role)) return c.json({ error: 'Forbidden' }, 403);
-
-  const id = Number(c.req.param('id'));
-  const db = getDb();
-  const attendance = await db.select({
-    id: osChallengeAttendance.id,
-    personId: osChallengeAttendance.personId,
-    fullName: people.fullName,
-    phone: people.phone,
-  })
-    .from(osChallengeAttendance)
-    .innerJoin(people, eq(osChallengeAttendance.personId, people.id))
-    .where(eq(osChallengeAttendance.challengeId, id));
-
-  return c.json({ attendance });
-});
-
-// Update attendance (replaces all for this challenge)
-osChallengesRoutes.put('/:id/attendance', async (c) => {
-  const role = c.get('role');
-  if (!OS_ROLES.includes(role)) return c.json({ error: 'Forbidden' }, 403);
-
-  const id = Number(c.req.param('id'));
-  const body = await c.req.json();
-  const attendeeIds: number[] = body.attendeeIds || [];
-
-  const db = getDb();
-  const [challenge] = await db.select().from(osChallenges).where(eq(osChallenges.id, id));
-  if (!challenge) return c.json({ error: 'Not found' }, 404);
-
-  await db.delete(osChallengeAttendance).where(eq(osChallengeAttendance.challengeId, id));
-  if (attendeeIds.length > 0) {
-    const rows = attendeeIds.map(personId => ({ challengeId: id, personId }));
-    await db.insert(osChallengeAttendance).values(rows);
-  }
-
-  return c.json({ message: 'Attendance updated', count: attendeeIds.length });
 });
