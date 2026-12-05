@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { authFetch, authJson } from '../lib/api';
+import { Logo } from '../components/Logo';
 
 const MEETING_TYPES = [
   { value: 'exec', label: 'Executive Committee' },
@@ -630,6 +631,7 @@ export function Minutes() {
             {/* Print content — this is the professional format */}
             <div className="space-y-5 text-sm leading-relaxed">
               {/* Title block */}
+                <div className="flex justify-center mb-2"><Logo size="lg" /></div>
               <div className="text-center border-b pb-3 print:border-b-2 print:border-black">
                 <h1 className="text-2xl font-bold mb-1">Meeting Minutes</h1>
                 <p className="text-base font-semibold text-gray-700">

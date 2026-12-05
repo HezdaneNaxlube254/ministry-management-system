@@ -1,4 +1,5 @@
 import { authFetch } from '../lib/api';
+import { Logo } from '../components/Logo';
 import { useState, useEffect } from 'react';
 
 export function Treasury() {

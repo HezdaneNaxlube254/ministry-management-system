@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { authJson } from '../lib/api';
+import { Logo } from '../components/Logo';
 
 interface Person {
   id: number;
@@ -82,6 +83,7 @@ export function PersonProfile() {
       <div className="bg-white p-6 rounded-lg shadow mb-6">
         <div className="flex justify-between items-start gap-4 flex-wrap">
           <div>
+          <div className="hidden print:block mb-2"><Logo size="md" /></div>
             <h1 className="text-2xl font-bold">{person.fullName}</h1>
             <p className="text-sm text-gray-500 mt-1">
               {person.phone || 'No phone'} · Joined {new Date(person.joinedAt).toLocaleDateString()}
