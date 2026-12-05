@@ -38,7 +38,7 @@ export function People() {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + localStorage.getItem('token'),
         },
-        body: JSON.stringify({ fullName: newName.trim(), phone: newPhone.trim() || null, memberType, yearOfStudy: memberType === 'existing' ? yearOfStudy : null, force }),
+        body: JSON.stringify({ fullName: newName.trim(), phone: newPhone.trim() || null, memberType, yearOfStudy, force }),
       });
 
       if (res.status === 409) {
@@ -56,6 +56,21 @@ export function People() {
       }
     } finally {
       setRegistering(false);
+    }
+  };
+
+  const handleRemove = async (id: number, name: string) => {
+    const reason = prompt(`Reason for removing ${name}?`);
+    if (!reason) return;
+    const res = await fetch(`/api/people/${id}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+      body: JSON.stringify({ reason }),
+    });
+    if (res.ok) {
+      setPeople(people.filter((p: any) => p.id !== id));
+    } else {
+      alert("Remove failed");
     }
   };
 
@@ -115,6 +130,9 @@ export function People() {
                       <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.102-.069-.285-.09-.649-.207-1.109-.402-1.954-.844-3.223-2.801-3.319-2.93-.096-.13-.789-1.048-.789-2.003 0-.955.5-1.424.677-1.622.177-.198.387-.246.517-.246.13 0 .26.002.371.007.117.005.273-.044.427.328.159.385.544 1.332.592 1.429.048.097.08.21.015.339-.066.13-.099.21-.198.328-.099.118-.208.265-.297.354-.099.099-.203.207-.087.405.117.198.517.86 1.111 1.393.763.682 1.408.893 1.605.992.198.099.315.083.43-.05.117-.132.5-.578.633-.775.133-.197.267-.165.45-.099.183.066 1.16.548 1.36.648.198.099.33.148.377.23.048.082.048.478-.096.883z"/>
                     </svg>
                   </button>
+                  <button onClick={() => handleRemove(p.id, p.fullName)} className="ml-1 p-2 bg-red-500 hover:bg-red-600 text-white rounded text-xs" title="Remove member">
+                    ×
+                  </button>
                 </td>
               </tr>
             ))}
@@ -159,7 +177,6 @@ export function People() {
                   <option value="existing">Existing Member</option>
                 </select>
               </div>
-              {memberType === 'existing' && (
                 <div>
                   <label className="block text-xs font-semibold mb-1">Year of Study</label>
                   <select value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)} className="w-full p-2 border rounded text-sm">
@@ -172,7 +189,6 @@ export function People() {
                     <option value="6">Year 6</option>
                   </select>
                 </div>
-              )}
             </div>
 
             <div className="flex gap-2 mt-4">
