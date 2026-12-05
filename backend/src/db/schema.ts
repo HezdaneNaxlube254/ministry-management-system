@@ -277,6 +277,14 @@ export const osChallenges = pgTable('os_challenges', {
   actionTaken: text('action_taken'),
   status: text('status').default('open').notNull(),
   resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  // Weekend challenge specific fields
+  topicTackled: text('topic_tackled'),
+  eventNature: text('event_nature'), // comma-separated: mentorship,preaching,discipleship
+  mentorshipTopics: text('mentorship_topics'), // newline-separated list
+  questionsTackled: text('questions_tackled'), // newline-separated list
+  hardQuestions: text('hard_questions'), // newline-separated list
+  ministerChallenges: text('minister_challenges'),
+  recommendations: text('recommendations'),
   createdBy: integer('created_by').notNull().references(() => accounts.id),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
@@ -300,5 +308,16 @@ export const osChallengeAttendance = pgTable('os_challenge_attendance', {
   id: serial('id').primaryKey(),
   challengeId: integer('challenge_id').notNull().references(() => osChallenges.id, { onDelete: 'cascade' }),
   personId: integer('person_id').notNull().references(() => people.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const calendarAllocations = pgTable('calendar_allocations', {
+  id: serial('id').primaryKey(),
+  date: timestamp('date', { withTimezone: true }).notNull(),
+  topic: text('topic').notNull(),
+  speaker: text('speaker').notNull(),
+  standbySpeaker: text('standby_speaker'),
+  notes: text('notes'),
+  createdBy: integer('created_by').notNull().references(() => accounts.id),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
