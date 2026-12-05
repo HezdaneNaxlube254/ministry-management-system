@@ -13,6 +13,10 @@ export function People() {
   const [registerError, setRegisterError] = useState('');
   const [registering, setRegistering] = useState(false);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
+  const [memberType, setMemberType] = useState('new');
+  const [yearOfStudy, setYearOfStudy] = useState('');
+  const [filterMemberType, setFilterMemberType] = useState('all');
+  const [filterYear, setFilterYear] = useState('all');
 
   useEffect(() => {
     authJson<{ results: any[] }>('/api/people/search?q=')
@@ -34,7 +38,7 @@ export function People() {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ' + localStorage.getItem('token'),
         },
-        body: JSON.stringify({ fullName: newName.trim(), phone: newPhone.trim() || null, force }),
+        body: JSON.stringify({ fullName: newName.trim(), phone: newPhone.trim() || null, memberType, yearOfStudy: memberType === 'existing' ? yearOfStudy : null, force }),
       });
 
       if (res.status === 409) {
@@ -72,6 +76,23 @@ export function People() {
           </button>
         )}
       </div>
+
+      <div className="flex gap-2 mb-3 flex-wrap">
+        <select value={filterMemberType} onChange={(e) => setFilterMemberType(e.target.value)} className="p-1 border rounded text-xs">
+          <option value="all">All Members</option>
+          <option value="new">New Members</option>
+          <option value="existing">Existing Members</option>
+        </select>
+        <select value={filterYear} onChange={(e) => setFilterYear(e.target.value)} className="p-1 border rounded text-xs">
+          <option value="all">All Years</option>
+          <option value="1">Year 1</option>
+          <option value="2">Year 2</option>
+          <option value="3">Year 3</option>
+          <option value="4">Year 4</option>
+          <option value="5">Year 5</option>
+          <option value="6">Year 6</option>
+        </select>
+      </div>
       <div className="overflow-auto">
         <table className="w-full text-left border-collapse min-w-[600px]">
           <thead>
@@ -83,7 +104,7 @@ export function People() {
             </tr>
           </thead>
           <tbody>
-            {people.map(p => (
+            {people.filter(p => { if (filterMemberType !== 'all' && p.memberType !== filterMemberType) return false; if (filterYear !== 'all' && p.yearOfStudy !== filterYear) return false; return true; }).map(p => (
               <tr key={p.id} className="border-b hover:bg-gray-50">
                 <td className="p-2 font-medium"><Link to={`/admin/people/${p.id}`} className="text-blue-600 hover:underline">{p.fullName}</Link></td>
                 <td className="p-2 text-sm text-gray-500">{p.phone || '-'}</td>
@@ -131,10 +152,31 @@ export function People() {
                 <input type="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="e.g. 254712345678" className="w-full p-2 border rounded text-sm" />
                 <p className="text-xs text-gray-500 mt-1">Format: 254XXXXXXXXX (no + or spaces)</p>
               </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Member Type</label>
+                <select value={memberType} onChange={(e) => setMemberType(e.target.value)} className="w-full p-2 border rounded text-sm">
+                  <option value="new">New Member</option>
+                  <option value="existing">Existing Member</option>
+                </select>
+              </div>
+              {memberType === 'existing' && (
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Year of Study</label>
+                  <select value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)} className="w-full p-2 border rounded text-sm">
+                    <option value="">Select year...</option>
+                    <option value="1">Year 1</option>
+                    <option value="2">Year 2</option>
+                    <option value="3">Year 3</option>
+                    <option value="4">Year 4</option>
+                    <option value="5">Year 5</option>
+                    <option value="6">Year 6</option>
+                  </select>
+                </div>
+              )}
             </div>
 
             <div className="flex gap-2 mt-4">
-              <button onClick={() => { setShowRegister(false); setNewName(''); setNewPhone(''); setDuplicateWarning(null); }} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+              <button onClick={() => { setShowRegister(false); setNewName(''); setNewPhone(''); setMemberType('new'); setYearOfStudy(''); setDuplicateWarning(null); }} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
               <button onClick={() => handleRegister(false)} disabled={registering} className="flex-1 bg-blue-600 text-white p-2 rounded disabled:bg-gray-400">
                 {registering ? 'Registering...' : 'Register'}
               </button>

@@ -27,6 +27,10 @@ peopleRoutes.post('/create', async (c) => {
   }
 
   // Save additional fields
+  if (!result.person) {
+    return c.json({ error: 'Person creation failed' }, 500);
+  }
+
   const { getDb } = await import('../db/client');
   const { people } = await import('../db/schema');
   const { eq } = await import('drizzle-orm');
