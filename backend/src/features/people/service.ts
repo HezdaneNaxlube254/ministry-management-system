@@ -28,6 +28,7 @@ export class PeopleService {
       fullName: fullName.trim(),
       normalizedName: normalizeName(fullName),
       phone: phone,
+      yearOfStudy: '1',
       status: 'active',
     }).returning();
     return { person: newPerson };

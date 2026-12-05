@@ -1,5 +1,6 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { Home, MessageSquare, Target, DollarSign, Calendar, AlertTriangle, Settings, CheckSquare, ScrollText, Key, LogOut, Menu, X } from 'lucide-react';
 
 export function AdminLayout() {
   const navigate = useNavigate();
@@ -19,70 +20,11 @@ export function AdminLayout() {
   const canSeeAdmin = role === 'chair' || role === 'patron';
   const isExec = ['chair', 'patron', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'].includes(role || '');
 
-  const navLinks = (
-    <>
-      <Link to="/admin" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-        🏠 Dashboard
-      </Link>
-
-      {isExec && (
-        <Link to="/admin/messages" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          💬 Messages
-        </Link>
-      )}
-
-      {isExec && (
-        <Link to="/admin/my-goals" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          🎯 My Goals
-        </Link>
-      )}
-
-      {(role === 'chair' || role === 'patron' || role === 'treasurer') && (
-        <Link to="/admin/treasury" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          💰 Treasury
-        </Link>
-      )}
-
-      {canSeeEvents && (
-        <Link to="/admin/events" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          📅 Events
-        </Link>
-      )}
-
-      {canSeeOS && (
-        <Link to="/admin/os-challenges" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          ⚠️ OS Challenges
-        </Link>
-      )}
-
-      {canSeeAdmin && (
-        <Link to="/admin/admin-panel" onClick={closeMenu} className="block px-4 py-3 hover:bg-blue-50 text-blue-700 font-bold border-b border-gray-100">
-          ⚙️ Admin Panel
-        </Link>
-      )}
-
-      {canSeeAdmin && (
-        <Link to="/admin/action-review" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          ✓ Action Review
-        </Link>
-      )}
-
-      {canSeeAdmin && (
-        <Link to="/admin/audit-log" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          📋 Audit Log
-        </Link>
-      )}
-
-      {canSeeAdmin && (
-        <Link to="/admin/password-requests" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          🔑 Password Requests
-        </Link>
-      )}
-
-      <button onClick={handleLogout} className="block w-full text-left px-4 py-3 hover:bg-red-50 text-red-600 font-medium">
-        🚪 Log Out
-      </button>
-    </>
+  const NavLink = ({ to, icon: Icon, label }: { to: string; icon: any; label: string }) => (
+    <Link to={to} onClick={closeMenu} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+      <Icon size={18} />
+      <span>{label}</span>
+    </Link>
   );
 
   return (
@@ -95,15 +37,7 @@ export function AdminLayout() {
               className="p-2 rounded hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
               aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             >
-              {isMenuOpen ? (
-                <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              )}
+              {isMenuOpen ? <X size={24} className="text-gray-700" /> : <Menu size={24} className="text-gray-700" />}
             </button>
             <Link to="/admin" onClick={closeMenu} className="text-base md:text-lg font-bold text-gray-800 hover:text-blue-600">
               Ministry System
@@ -116,7 +50,22 @@ export function AdminLayout() {
           <>
             <div className="fixed inset-0 bg-black/20 z-30" onClick={closeMenu} aria-hidden="true" />
             <div className="absolute left-0 right-0 top-full bg-white shadow-lg border-t border-gray-200 z-40 max-h-[calc(100vh-4rem)] overflow-y-auto">
-              {navLinks}
+              <NavLink to="/admin" icon={Home} label="Dashboard" />
+
+              {isExec && <NavLink to="/admin/messages" icon={MessageSquare} label="Messages" />}
+              {isExec && <NavLink to="/admin/my-goals" icon={Target} label="My Goals" />}
+              {(role === 'chair' || role === 'patron' || role === 'treasurer') && <NavLink to="/admin/treasury" icon={DollarSign} label="Treasury" />}
+              {canSeeEvents && <NavLink to="/admin/events" icon={Calendar} label="Events" />}
+              {canSeeOS && <NavLink to="/admin/os-challenges" icon={AlertTriangle} label="OS Challenges" />}
+              {canSeeAdmin && <NavLink to="/admin/admin-panel" icon={Settings} label="Admin Panel" />}
+              {canSeeAdmin && <NavLink to="/admin/action-review" icon={CheckSquare} label="Action Review" />}
+              {canSeeAdmin && <NavLink to="/admin/audit-log" icon={ScrollText} label="Audit Log" />}
+              {canSeeAdmin && <NavLink to="/admin/password-requests" icon={Key} label="Password Requests" />}
+
+              <button onClick={handleLogout} className="flex items-center gap-3 w-full text-left px-4 py-3 hover:bg-red-50 text-red-600 font-medium">
+                <LogOut size={18} />
+                <span>Log Out</span>
+              </button>
             </div>
           </>
         )}
