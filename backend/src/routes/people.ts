@@ -7,6 +7,25 @@ peopleRoutes.get('/search', async (c) => {
   const query = c.req.query('q') || '';
   const results = await peopleService.search(query);
   return c.json({ results });
+
+// Direct member creation (all exec can create)
+peopleRoutes.post('/create', async (c) => {
+  const role = c.get('role');
+  const EXEC_ROLES = ['chair', 'patron', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'];
+  if (!EXEC_ROLES.includes(role)) return c.json({ error: 'Forbidden' }, 403);
+
+  const body = await c.req.json();
+  if (!body.fullName || typeof body.fullName !== 'string') {
+    return c.json({ error: 'fullName required' }, 400);
+  }
+
+  const result = await peopleService.addPerson(body.fullName, body.phone || null, body.force === true);
+  if (result.warning) {
+    return c.json({ warning: result.warning, duplicates: result.duplicates }, 409);
+  }
+  return c.json({ person: result.person }, 201);
+});
+
 });
 
 peopleRoutes.post('/', async (c) => {
