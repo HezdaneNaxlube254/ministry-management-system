@@ -108,7 +108,7 @@ export function Minutes() {
       closingPrayer: data.minutes.closingPrayer || '',
       status: 'draft',
       mattersArising: matters.length > 0 ? matters : [{ title: '', body: '' }],
-      agendas: agendas.length > 0 ? agendas : [{ title: '', discussion: '', decision: '', openQuestion: '' }],
+      agendas: agendas.length > 0 ? agendas : [{ title: '', discussion: '', decision: '', openQuestion: '', actions: [] }],
       execAttendance: EXEC_ROLES.map(r => {
         const match = (data.attendees || []).find((a: any) => a.role === r.value);
         return {
