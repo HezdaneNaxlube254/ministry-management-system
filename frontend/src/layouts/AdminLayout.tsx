@@ -111,7 +111,7 @@ export function AdminLayout() {
         {isMenuOpen && (
           <>
             <div className="fixed inset-0 bg-black/20 z-30" onClick={closeMenu} aria-hidden="true" />
-            <div className="absolute left-0 right-0 top-full bg-white shadow-lg border-t border-gray-200 z-40">
+            <div className="absolute left-0 right-0 top-full bg-white shadow-lg border-t border-gray-200 z-40 max-h-[calc(100vh-4rem)] overflow-y-auto">
               {navLinks}
             </div>
           </>

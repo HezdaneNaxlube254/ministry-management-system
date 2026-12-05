@@ -275,3 +275,18 @@ export const osChallenges = pgTable('os_challenges', {
   createdBy: integer('created_by').notNull().references(() => accounts.id),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const goals = pgTable('goals', {
+  id: serial('id').primaryKey(),
+  accountId: integer('account_id').notNull().references(() => accounts.id, { onDelete: 'cascade' }),
+  termId: integer('term_id').default(1).notNull(),
+  title: text('title').notNull(),
+  measures: text('measures'),
+  startDate: timestamp('start_date', { withTimezone: true }),
+  endDate: timestamp('end_date', { withTimezone: true }),
+  status: text('status').default('pending').notNull(),
+  rejectionReason: text('rejection_reason'),
+  approvedBy: integer('approved_by').references(() => accounts.id),
+  approvedAt: timestamp('approved_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
