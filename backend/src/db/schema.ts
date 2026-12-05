@@ -24,7 +24,9 @@ export const people = pgTable('people', {
   id: serial('id').primaryKey(),
   fullName: text('full_name').notNull(),
   normalizedName: text('normalized_name').notNull(),
-  phone: text('phone'),
+  phone: text('phone').unique(),
+  memberType: text('member_type').default('new').notNull(),
+  yearOfStudy: text('year_of_study'),
   status: text('status').default('active').notNull(),
   joinedAt: timestamp('joined_at', { withTimezone: true }).defaultNow().notNull(),
 });
