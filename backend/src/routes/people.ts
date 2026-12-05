@@ -55,3 +55,67 @@ peopleRoutes.post('/', async (c) => {
     return c.json({ error: error.message }, 500);
   }
 });
+
+// Soft-delete a member
+peopleRoutes.delete('/:id', async (c) => {
+  const role = c.get('role');
+  const accountId = c.get('accountId');
+  const EXEC_ROLES = ['chair', 'patron', 'secretary'];
+  if (!EXEC_ROLES.includes(role)) return c.json({ error: 'Only Chair/Patron/Secretary can remove members' }, 403);
+
+  const id = Number(c.req.param('id'));
+  const body = await c.req.json().catch(() => ({}));
+
+  const { getDb } = await import('../db/client');
+  const { people } = await import('../db/schema');
+  const { eq } = await import('drizzle-orm');
+  const { logAction } = await import('../lib/audit');
+
+  const db = getDb();
+  const [updated] = await db.update(people).set({
+    deletedAt: new Date(),
+    deletedBy: accountId,
+    deleteReason: body.reason || 'No reason provided',
+    status: 'inactive',
+  }).where(eq(people.id, id)).returning();
+
+  if (!updated) return c.json({ error: 'Member not found' }, 404);
+
+  await logAction({
+    actorAccountId: accountId,
+    action: 'person_deleted',
+    targetType: 'person',
+    targetId: id,
+    metadata: { reason: body.reason },
+  });
+
+  return c.json({ message: 'Member removed', person: updated });
+});
+
+// Update a member
+peopleRoutes.put('/:id', async (c) => {
+  const role = c.get('role');
+  const EXEC_ROLES = ['chair', 'patron', 'secretary'];
+  if (!EXEC_ROLES.includes(role)) return c.json({ error: 'Forbidden' }, 403);
+
+  const id = Number(c.req.param('id'));
+  const body = await c.req.json();
+
+  const { getDb } = await import('../db/client');
+  const { people } = await import('../db/schema');
+  const { eq } = await import('drizzle-orm');
+  const { normalizeName } = await import('../features/people/matcher');
+
+  const db = getDb();
+  const updates: any = {};
+  if (body.fullName) { updates.fullName = body.fullName; updates.normalizedName = normalizeName(body.fullName); }
+  if (body.phone !== undefined) updates.phone = body.phone || null;
+  if (body.yearOfStudy) updates.yearOfStudy = body.yearOfStudy;
+  if (body.memberType) updates.memberType = body.memberType;
+  if (body.status) updates.status = body.status;
+
+  const [updated] = await db.update(people).set(updates).where(eq(people.id, id)).returning();
+  if (!updated) return c.json({ error: 'Not found' }, 404);
+
+  return c.json({ person: updated });
+});
