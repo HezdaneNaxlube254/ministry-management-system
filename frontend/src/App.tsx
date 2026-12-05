@@ -8,6 +8,7 @@ import { AdminDashboard } from './pages/AdminDashboard';
 import { Reports } from './pages/Reports';
 import { Treasury } from './pages/Treasury';
 import { People } from './pages/People';
+import { PersonProfile } from './pages/PersonProfile';
 import { ChairAdmin } from './pages/ChairAdmin';
 import { ChairPasswordRequests } from './pages/ChairPasswordRequests';
 import { AuditLog } from './pages/AuditLog';
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="reports" element={<Reports />} />
           <Route path="treasury" element={<Treasury />} />
           <Route path="people" element={<People />} />
+          <Route path="people/:id" element={<PersonProfile />} />
           <Route path="admin-panel" element={<ChairAdmin />} />
           <Route path="password-requests" element={<ChairPasswordRequests />} />
           <Route path="audit-log" element={<AuditLog />} />
