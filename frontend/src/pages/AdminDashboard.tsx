@@ -1,43 +1,142 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { authJson } from '../lib/api';
 import { MyActions } from './MyActions';
-import { RoleDashboard } from './RoleDashboard';
+
+interface Summary {
+  people: { total: number; recent: number };
+  reports: { total: number; recent: number };
+  minutes: { draft: number; approved: number };
+  events: { total: number };
+  treasury: { income: number; expense: number; balance: number };
+  osChallenges: { open: number };
+  actions: { myPending: number };
+  goals: { pending: number; approved: number };
+  messages: { unread: number };
+}
 
 export function AdminDashboard() {
-  const [reports, setReports] = useState<any[]>([]);
-  const [totalIncome, setTotalIncome] = useState(0);
+  const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
+  const role = localStorage.getItem('userRole') || '';
 
   useEffect(() => {
-    Promise.all([
-      authJson<{ reports: any[] }>('/api/reports').catch(() => ({ reports: [] })),
-      authJson<{ transactions: any[] }>('/api/treasury').catch(() => ({ transactions: [] })),
-    ]).then(([reportsData, treasuryData]) => {
-      setReports(reportsData.reports || []);
-      const income = (treasuryData.transactions || [])
-        .filter((t: any) => t.type === 'income' && !t.isBalanceMarker)
-        .reduce((a: number, b: any) => a + b.amount, 0);
-      setTotalIncome(income);
-      setLoading(false);
-    });
+    authJson<Summary>('/api/dashboard/summary')
+      .then(setSummary)
+      .catch(() => setSummary(null))
+      .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="text-center p-8 text-gray-500">Loading dashboard...</div>;
+  if (loading) {
+    return <div className="text-center p-8 text-gray-500">Loading dashboard...</div>;
+  }
+
+  const s = summary || {
+    people: { total: 0, recent: 0 },
+    reports: { total: 0, recent: 0 },
+    minutes: { draft: 0, approved: 0 },
+    events: { total: 0 },
+    treasury: { income: 0, expense: 0, balance: 0 },
+    osChallenges: { open: 0 },
+    actions: { myPending: 0 },
+    goals: { pending: 0, approved: 0 },
+    messages: { unread: 0 },
+  };
 
   return (
     <div className="space-y-6">
-      <RoleDashboard />
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white p-4 rounded shadow border-l-4 border-green-500">
-          <p className="text-gray-500 text-sm">Total Income</p>
-          <p className="text-2xl font-bold">KES {totalIncome.toLocaleString()}</p>
-        </div>
-        <div className="bg-white p-4 rounded shadow border-l-4 border-blue-500">
-          <p className="text-gray-500 text-sm">Ministration Reports</p>
-          <p className="text-2xl font-bold">{reports.length}</p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold mb-1">Welcome back</h1>
+        <p className="text-sm text-gray-500">Your ministry at a glance</p>
       </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        {/* Messages — highest priority with unread badge */}
+        <Tile to="/admin/messages" color="blue" label="Messages" value={s.messages.unread > 0 ? `${s.messages.unread} unread` : 'No new'} badge={s.messages.unread > 0} />
+
+        {/* Actions */}
+        {(role !== 'facilitator') && (
+          <Tile to="/admin/action-review" color="purple" label="Actions" value={role === 'chair' || role === 'patron' ? 'Review queue' : `${s.actions.myPending} pending`} badge={s.actions.myPending > 0} />
+        )}
+
+        {/* Goals */}
+        {(role !== 'facilitator') && (
+          <Tile to="/admin/my-goals" color="green" label="My Goals" value={`${s.goals.approved} approved · ${s.goals.pending} pending`} />
+        )}
+
+        {/* People */}
+        {(role !== 'facilitator') && (
+          <Tile to="/admin/people" color="pink" label="People" value={`${s.people.total} members · ${s.people.recent} new`} />
+        )}
+
+        {/* Reports */}
+        {(role !== 'treasurer' && role !== 'facilitator') && (
+          <Tile to="/admin/reports" color="cyan" label="Ministration Reports" value={`${s.reports.total} total · ${s.reports.recent} this week`} />
+        )}
+
+        {/* Minutes */}
+        {(role !== 'facilitator') && (
+          <Tile to="/admin/minutes" color="amber" label="Minutes" value={`${s.minutes.approved} approved · ${s.minutes.draft} draft`} />
+        )}
+
+        {/* Events */}
+        {(role === 'chair' || role === 'patron' || role === 'dad' || role === 'mum' || role === 'prayer-sec' || role === 'secretary') && (
+          <Tile to="/admin/events" color="emerald" label="Events" value={`${s.events.total} total`} />
+        )}
+
+        {/* Treasury */}
+        {(role === 'chair' || role === 'treasurer') && (
+          <Tile to="/admin/treasury" color="yellow" label="Treasury" value={`KES ${s.treasury.balance.toLocaleString()}`} subvalue={`In: ${s.treasury.income.toLocaleString()} · Out: ${s.treasury.expense.toLocaleString()}`} />
+        )}
+
+        {/* OS Challenges */}
+        {(role === 'os' || role === 'chair' || role === 'patron') && (
+          <Tile to="/admin/os-challenges" color="orange" label="OS Challenges" value={`${s.osChallenges.open} open`} badge={s.osChallenges.open > 0} />
+        )}
+
+        {/* Admin Panel */}
+        {(role === 'chair' || role === 'patron') && (
+          <Tile to="/admin/admin-panel" color="gray" label="Admin Panel" value="Accounts, schools, goals" />
+        )}
+      </div>
+
       <MyActions />
     </div>
+  );
+}
+
+function Tile({ to, color, label, value, subvalue, badge }: {
+  to: string;
+  color: string;
+  label: string;
+  value: string;
+  subvalue?: string;
+  badge?: boolean;
+}) {
+  const colorClasses: Record<string, string> = {
+    blue: 'border-blue-500 hover:border-blue-600',
+    purple: 'border-purple-500 hover:border-purple-600',
+    green: 'border-green-500 hover:border-green-600',
+    pink: 'border-pink-500 hover:border-pink-600',
+    cyan: 'border-cyan-500 hover:border-cyan-600',
+    amber: 'border-amber-500 hover:border-amber-600',
+    emerald: 'border-emerald-500 hover:border-emerald-600',
+    yellow: 'border-yellow-500 hover:border-yellow-600',
+    orange: 'border-orange-500 hover:border-orange-600',
+    gray: 'border-gray-500 hover:border-gray-600',
+  };
+
+  return (
+    <Link
+      to={to}
+      className={`bg-white rounded-lg shadow hover:shadow-md transition p-4 border-l-4 ${colorClasses[color] || 'border-gray-500'} relative`}
+    >
+      {badge && (
+        <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full" />
+      )}
+      <p className="text-xs text-gray-500 mb-1">{label}</p>
+      <p className="text-base font-bold text-gray-800 leading-tight">{value}</p>
+      {subvalue && <p className="text-xs text-gray-400 mt-1">{subvalue}</p>}
+    </Link>
   );
 }
