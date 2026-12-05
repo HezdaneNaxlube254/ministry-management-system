@@ -1,7 +1,7 @@
 import { Context, Next } from 'hono';
 import { eq } from 'drizzle-orm';
 import { getDb } from '../db/client';
-import { accounts, sessions, targets } from '../db/schema';
+import { accounts, sessions, targets, goals } from '../db/schema';
 import { hashSessionToken } from '../lib/session';
 import { EXEC_ROLES } from '../../../shared/src/constants';
 
@@ -35,13 +35,18 @@ export async function requireOnboarded(c: Context, next: Next) {
   const role = c.get('role') as string;
   const accountId = c.get('accountId') as number;
 
+  // Only exec members (except Chair) require onboarding
   const rolesRequiringOnboarding = EXEC_ROLES.filter(r => r !== 'chair');
 
   if (rolesRequiringOnboarding.includes(role as any)) {
     const db = getDb();
-    const userTargets = await db.select().from(targets).where(eq(targets.accountId, accountId));
-    if (userTargets.length === 0) {
-      return c.json({ error: 'ONBOARDING_REQUIRED', message: 'You must set your targets first' }, 403);
+
+    // Check both targets (legacy) and goals (new) — pass if either exists
+    const userTargets = await db.select().from(targets).where(eq(targets.accountId, accountId)).limit(1);
+    const userGoals = await db.select().from(goals).where(eq(goals.accountId, accountId)).limit(1);
+
+    if (userTargets.length === 0 && userGoals.length === 0) {
+      return c.json({ error: 'ONBOARDING_REQUIRED', message: 'You must set your goals first' }, 403);
     }
   }
 
