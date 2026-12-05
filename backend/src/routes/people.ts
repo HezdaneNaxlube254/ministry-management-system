@@ -25,7 +25,18 @@ peopleRoutes.post('/create', async (c) => {
   if (result.warning) {
     return c.json({ warning: result.warning, duplicates: result.duplicates }, 409);
   }
-  return c.json({ person: result.person }, 201);
+
+  // Save additional fields
+  const { getDb } = await import('../db/client');
+  const { people } = await import('../db/schema');
+  const { eq } = await import('drizzle-orm');
+  const db = getDb();
+  const [updated] = await db.update(people).set({
+    memberType: body.memberType || 'new',
+    yearOfStudy: body.yearOfStudy || null,
+  }).where(eq(people.id, result.person.id)).returning();
+
+  return c.json({ person: updated }, 201);
 });
 
 peopleRoutes.post('/', async (c) => {
