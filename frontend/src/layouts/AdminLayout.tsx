@@ -14,76 +14,73 @@ export function AdminLayout() {
 
   const closeMenu = () => setIsMenuOpen(false);
 
-  const isExec = ['chair', 'patron', 'vc', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'].includes(role || '');
   const canSeeEvents = ['chair', 'patron', 'prayer-sec', 'dad', 'mum', 'secretary'].includes(role || '');
+  const canSeeOS = ['chair', 'patron', 'os'].includes(role || '');
+  const canSeeAdmin = role === 'chair' || role === 'patron';
+  const isExec = ['chair', 'patron', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'].includes(role || '');
 
   const navLinks = (
     <>
       <Link to="/admin" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-        Dashboard
+        🏠 Dashboard
       </Link>
-      {(role === 'chair' || role === 'patron') && (
-        <Link to="/admin/admin-panel" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-blue-700 font-bold border-b border-gray-100">
-          Admin Panel
+
+      {isExec && (
+        <Link to="/admin/messages" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          💬 Messages
         </Link>
       )}
-      {(role === 'chair' || role === 'patron') && (
-        <Link to="/admin/password-requests" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          Password Requests
+
+      {isExec && (
+        <Link to="/admin/my-goals" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          🎯 My Goals
         </Link>
       )}
-      {(role === 'chair' || role === 'patron') && (
-        <Link to="/admin/audit-log" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          Audit Log
-        </Link>
-      )}
-      {(role === 'chair' || role === 'patron') && (
-        <Link to="/admin/action-review" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          Action Review
-        </Link>
-      )}
-      {(role === 'treasurer' || role === 'chair') && (
+
+      {(role === 'chair' || role === 'patron' || role === 'treasurer') && (
         <Link to="/admin/treasury" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          Treasury
+          💰 Treasury
         </Link>
       )}
-      {role !== 'treasurer' && role !== 'facilitator' && (
-        <Link to="/admin/reports" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          Ministration Reports
-        </Link>
-      )}
+
       {canSeeEvents && (
         <Link to="/admin/events" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          Events
+          📅 Events
         </Link>
       )}
-      {isExec && (
-        <Link to="/admin/minutes" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          Minutes
-        </Link>
-      )}
-      {role !== 'facilitator' && (
-        <Link to="/admin/people" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          People
-        </Link>
-      )}
-      {(role === 'os' || role === 'chair' || role === 'patron') && (
+
+      {canSeeOS && (
         <Link to="/admin/os-challenges" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          OS Challenges
+          ⚠️ OS Challenges
         </Link>
       )}
-      {role !== '' && (
-        <Link to="/admin/messages" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          Messages
+
+      {canSeeAdmin && (
+        <Link to="/admin/admin-panel" onClick={closeMenu} className="block px-4 py-3 hover:bg-blue-50 text-blue-700 font-bold border-b border-gray-100">
+          ⚙️ Admin Panel
         </Link>
       )}
-      {role !== 'facilitator' && (
-        <Link to="/admin/my-goals" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
-          My Goals
+
+      {canSeeAdmin && (
+        <Link to="/admin/action-review" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          ✓ Action Review
         </Link>
       )}
+
+      {canSeeAdmin && (
+        <Link to="/admin/audit-log" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          📋 Audit Log
+        </Link>
+      )}
+
+      {canSeeAdmin && (
+        <Link to="/admin/password-requests" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          🔑 Password Requests
+        </Link>
+      )}
+
       <button onClick={handleLogout} className="block w-full text-left px-4 py-3 hover:bg-red-50 text-red-600 font-medium">
-        Log Out
+        🚪 Log Out
       </button>
     </>
   );
@@ -108,7 +105,9 @@ export function AdminLayout() {
                 </svg>
               )}
             </button>
-            <span className="text-base md:text-lg font-bold text-gray-800">Ministry System</span>
+            <Link to="/admin" onClick={closeMenu} className="text-base md:text-lg font-bold text-gray-800 hover:text-blue-600">
+              Ministry System
+            </Link>
           </div>
           <span className="text-xs md:text-sm text-gray-500 capitalize">{role}</span>
         </div>
@@ -123,7 +122,7 @@ export function AdminLayout() {
         )}
       </nav>
 
-      <main className="max-w-5xl mx-auto px-3 md:px-6 pb-12 print:max-w-none print:p-0">
+      <main className="max-w-6xl mx-auto px-3 md:px-6 pb-12 print:max-w-none print:p-0">
         <Outlet />
       </main>
     </div>
