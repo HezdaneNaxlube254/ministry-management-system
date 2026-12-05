@@ -77,6 +77,11 @@ export function AdminLayout() {
           Messages
         </Link>
       )}
+      {role !== 'facilitator' && (
+        <Link to="/admin/my-goals" onClick={closeMenu} className="block px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          My Goals
+        </Link>
+      )}
       <button onClick={handleLogout} className="block w-full text-left px-4 py-3 hover:bg-red-50 text-red-600 font-medium">
         Log Out
       </button>

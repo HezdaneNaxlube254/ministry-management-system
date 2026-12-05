@@ -67,6 +67,8 @@ goalsRoutes.post('/', async (c) => {
 
 // Chair: list all pending goals grouped by account
 goalsRoutes.get('/pending', async (c) => {
+  const status = c.req.query('status') || 'pending';
+
   const role = c.get('role');
   if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
 
@@ -86,7 +88,7 @@ goalsRoutes.get('/pending', async (c) => {
   })
     .from(goals)
     .innerJoin(accounts, eq(goals.accountId, accounts.id))
-    .where(eq(goals.status, 'pending'))
+    .where(eq(goals.status, status))
     .orderBy(desc(goals.createdAt));
 
   // Group by accountId

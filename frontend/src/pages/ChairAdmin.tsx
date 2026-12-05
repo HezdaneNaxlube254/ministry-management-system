@@ -26,12 +26,17 @@ export function ChairAdmin() {
   const [newSchoolCode, setNewSchoolCode] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [goalGroups, setGoalGroups] = useState<any[]>([]);
+  const [approvedGoalGroups, setApprovedGoalGroups] = useState<any[]>([]);
+  const [rejectedGoalGroups, setRejectedGoalGroups] = useState<any[]>([]);
+  const [activeGoalView, setActiveGoalView] = useState<'pending' | 'approved' | 'rejected'>('pending');
 
   const loadAll = () => {
     authFetch('/api/admin/accounts', { credentials: 'include' }).then(r => r.json()).then(d => setAccounts(d.accounts || []));
     authFetch('/api/admin/schools', { credentials: 'include' }).then(r => r.json()).then(d => setSchools(d.schools || []));
     authFetch('/api/admin/targets/pending', { credentials: 'include' }).then(r => r.json()).then(d => setPendingTargets(d.targets || []));
     authFetch('/api/goals/pending').then(r => r.json()).then(d => setGoalGroups(d.groups || [])).catch(() => {});
+    authFetch('/api/goals/pending?status=approved').then(r => r.json()).then(d => setApprovedGoalGroups(d.groups || [])).catch(() => {});
+    authFetch('/api/goals/pending?status=rejected').then(r => r.json()).then(d => setRejectedGoalGroups(d.groups || [])).catch(() => {});
   };
 
   useEffect(() => { loadAll(); }, []);
@@ -260,43 +265,62 @@ export function ChairAdmin() {
 
       {tab === 'goals' && (
         <div>
-          <h3 className="font-bold mb-3">Pending Goals ({goalGroups.length} leaders)</h3>
-          {goalGroups.length === 0 ? (
-            <p className="text-gray-500">No pending goals.</p>
-          ) : (
-            <div className="space-y-4">
-              {goalGroups.map((group: any) => (
-                <div key={group.accountId} className="border rounded-lg p-4">
-                  <div className="flex justify-between items-center mb-3">
-                    <div>
-                      <h4 className="font-bold">{group.displayName || group.username}</h4>
-                      <p className="text-xs text-gray-500 capitalize">{group.role}</p>
-                    </div>
-                    <span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">{group.goals.length} goals</span>
-                  </div>
-                  <div className="space-y-2">
-                    {group.goals.map((goal: any) => (
-                      <div key={goal.id} className="border-l-4 border-blue-300 pl-3 py-2 bg-gray-50 rounded">
-                        <p className="font-medium text-sm">{goal.title}</p>
-                        {goal.measures && <p className="text-xs text-gray-600 mt-1">{goal.measures}</p>}
-                        {(goal.startDate || goal.endDate) && (
-                          <p className="text-xs text-gray-500 mt-1">
-                            {goal.startDate && new Date(goal.startDate).toLocaleDateString()}
-                            {goal.startDate && goal.endDate && " → "}
-                            {goal.endDate && new Date(goal.endDate).toLocaleDateString()}
-                          </p>
-                        )}
-                        <div className="mt-2 flex gap-2">
-                          <button onClick={() => handleApproveGoal(goal.id)} className="bg-green-600 text-white text-xs px-3 py-1 rounded">Approve</button>
-                          <button onClick={() => handleRejectGoal(goal.id)} className="bg-red-600 text-white text-xs px-3 py-1 rounded">Reject</button>
-                        </div>
+          <div className="flex gap-2 mb-4 border-b">
+            {(['pending', 'approved', 'rejected'] as const).map(v => (
+              <button
+                key={v}
+                onClick={() => setActiveGoalView(v)}
+                className={`px-3 py-2 text-sm font-medium ${activeGoalView === v ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-500'}`}
+              >
+                {v.charAt(0).toUpperCase() + v.slice(1)}
+              </button>
+            ))}
+          </div>
+
+          {(() => {
+            const groups = activeGoalView === 'pending' ? goalGroups : activeGoalView === 'approved' ? approvedGoalGroups : rejectedGoalGroups;
+            return groups.length === 0 ? (
+              <p className="text-gray-500">No {activeGoalView} goals.</p>
+            ) : (
+              <div className="space-y-4">
+                {groups.map((group: any) => (
+                  <div key={group.accountId} className="border rounded-lg p-4">
+                    <div className="flex justify-between items-center mb-3">
+                      <div>
+                        <h4 className="font-bold">{group.displayName || group.username}</h4>
+                        <p className="text-xs text-gray-500 capitalize">{group.role}</p>
                       </div>
-                    ))}
+                      <span className="bg-gray-100 px-2 py-1 rounded text-xs">{group.goals.length} goals</span>
+                    </div>
+                    <div className="space-y-2">
+                      {group.goals.map((goal: any) => (
+                        <div key={goal.id} className="border-l-4 border-blue-300 pl-3 py-2 bg-gray-50 rounded">
+                          <p className="font-medium text-sm">{goal.title}</p>
+                          {goal.measures && <p className="text-xs text-gray-600 mt-1">{goal.measures}</p>}
+                          {(goal.startDate || goal.endDate) && (
+                            <p className="text-xs text-gray-500 mt-1">
+                              {goal.startDate && new Date(goal.startDate).toLocaleDateString()}
+                              {goal.startDate && goal.endDate && " → "}
+                              {goal.endDate && new Date(goal.endDate).toLocaleDateString()}
+                            </p>
+                          )}
+                          {goal.rejectionReason && (
+                            <p className="text-xs text-red-600 mt-1">Rejection reason: {goal.rejectionReason}</p>
+                          )}
+                          {activeGoalView === 'pending' && (
+                            <div className="mt-2 flex gap-2">
+                              <button onClick={() => handleApproveGoal(goal.id)} className="bg-green-600 text-white text-xs px-3 py-1 rounded">Approve</button>
+                              <button onClick={() => handleRejectGoal(goal.id)} className="bg-red-600 text-white text-xs px-3 py-1 rounded">Reject</button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>
