@@ -120,6 +120,39 @@ export function PersonProfile() {
         </p>
       </div>
 
+      {/* Monthly Activity Chart */}
+      <div className="bg-white rounded-lg shadow mb-4 p-4">
+        <h3 className="font-bold text-sm mb-3">Activity Last 6 Months</h3>
+        {(() => {
+          const allActivity = [
+            ...ministrations.map((m: any) => ({ date: m.date, type: 'ministration' })),
+            ...eventsAttended.map((e: any) => ({ date: e.date, type: 'event' })),
+            ...minutesAttended.map((m: any) => ({ date: m.date, type: 'meeting' })),
+          ];
+          const months = [];
+          for (let i = 5; i >= 0; i--) {
+            const d = new Date();
+            d.setMonth(d.getMonth() - i);
+            const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            const monthLabel = d.toLocaleDateString('en', { month: 'short' });
+            const count = allActivity.filter(a => a.date && a.date.startsWith(monthKey)).length;
+            months.push({ label: monthLabel, count, monthKey });
+          }
+          const maxCount = Math.max(...months.map(m => m.count), 1);
+          return (
+            <div className="flex items-end gap-2 h-32">
+              {months.map((m: any) => (
+                <div key={m.monthKey} className="flex-1 flex flex-col items-center justify-end">
+                  <span className="text-xs text-gray-600 mb-1">{m.count}</span>
+                  <div className="w-full bg-blue-500 rounded-t" style={{ height: `${(m.count / maxCount) * 80}px`, minHeight: m.count > 0 ? '8px' : '2px', opacity: m.count > 0 ? 1 : 0.2 }} />
+                  <span className="text-xs text-gray-500 mt-1">{m.label}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+      </div>
+
       {/* Activity sections */}
       <ActivitySection title="Ministration Reports" count={ministrations.length}>
         {ministrations.map((m: any) => (
