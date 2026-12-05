@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { Logo } from '../components/Logo';
 
 export function Login() {
   const [username, setUsername] = useState('');
@@ -62,6 +63,7 @@ export function Login() {
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center">
       <form onSubmit={handleLogin} className="bg-white p-6 sm:p-8 rounded-lg shadow-md w-full max-w-sm mx-4">
+        <Logo size="lg" className="mx-auto mb-4" />
         <h1 className="text-2xl font-bold mb-6 text-center">Ministry System</h1>
         {error && <p className="text-red-500 mb-4 text-sm bg-red-50 p-3 rounded">{error}</p>}
         <input

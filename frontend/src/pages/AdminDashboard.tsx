@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { authJson } from '../lib/api';
 import { MyActions } from './MyActions';
+import { Logo } from '../components/Logo';
 
 interface Summary {
   people: { total: number; recent: number };
@@ -44,7 +45,8 @@ export function AdminDashboard() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
+      <Logo asWatermark />
       <div>
         <h1 className="text-2xl font-bold mb-1">Welcome back</h1>
         <p className="text-sm text-gray-500">Your ministry at a glance</p>

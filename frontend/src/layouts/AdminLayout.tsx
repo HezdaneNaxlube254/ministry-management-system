@@ -1,5 +1,6 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { Logo } from '../components/Logo';
 import { Home, MessageSquare, Target, DollarSign,  AlertTriangle, Calendar, Settings, CheckSquare, ScrollText, Key, LogOut, Menu, X } from 'lucide-react';
 
 export function AdminLayout() {
