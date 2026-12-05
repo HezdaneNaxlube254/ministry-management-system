@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { eq, desc, and } from 'drizzle-orm';
 import { getDb } from '../db/client';
-import { osChallenges, schools } from '../db/schema';
+import { osChallenges, schools, osChallengeAttendance, people } from '../db/schema';
 import { logAction } from '../lib/audit';
 import { AppEnv } from '../types';
 
@@ -100,4 +100,46 @@ osChallengesRoutes.put('/:id', async (c) => {
   });
 
   return c.json({ challenge: updated });
+});
+
+// Get attendance for a challenge
+osChallengesRoutes.get('/:id/attendance', async (c) => {
+  const role = c.get('role');
+  if (!OS_ROLES.includes(role)) return c.json({ error: 'Forbidden' }, 403);
+
+  const id = Number(c.req.param('id'));
+  const db = getDb();
+  const attendance = await db.select({
+    id: osChallengeAttendance.id,
+    personId: osChallengeAttendance.personId,
+    fullName: people.fullName,
+    phone: people.phone,
+  })
+    .from(osChallengeAttendance)
+    .innerJoin(people, eq(osChallengeAttendance.personId, people.id))
+    .where(eq(osChallengeAttendance.challengeId, id));
+
+  return c.json({ attendance });
+});
+
+// Update attendance (replaces all for this challenge)
+osChallengesRoutes.put('/:id/attendance', async (c) => {
+  const role = c.get('role');
+  if (!OS_ROLES.includes(role)) return c.json({ error: 'Forbidden' }, 403);
+
+  const id = Number(c.req.param('id'));
+  const body = await c.req.json();
+  const attendeeIds: number[] = body.attendeeIds || [];
+
+  const db = getDb();
+  const [challenge] = await db.select().from(osChallenges).where(eq(osChallenges.id, id));
+  if (!challenge) return c.json({ error: 'Not found' }, 404);
+
+  await db.delete(osChallengeAttendance).where(eq(osChallengeAttendance.challengeId, id));
+  if (attendeeIds.length > 0) {
+    const rows = attendeeIds.map(personId => ({ challengeId: id, personId }));
+    await db.insert(osChallengeAttendance).values(rows);
+  }
+
+  return c.json({ message: 'Attendance updated', count: attendeeIds.length });
 });

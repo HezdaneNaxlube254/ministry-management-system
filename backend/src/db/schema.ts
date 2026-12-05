@@ -290,3 +290,10 @@ export const goals = pgTable('goals', {
   approvedAt: timestamp('approved_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const osChallengeAttendance = pgTable('os_challenge_attendance', {
+  id: serial('id').primaryKey(),
+  challengeId: integer('challenge_id').notNull().references(() => osChallenges.id, { onDelete: 'cascade' }),
+  personId: integer('person_id').notNull().references(() => people.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});

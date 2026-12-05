@@ -33,6 +33,12 @@ export function OSChallenges() {
   const [schools, setSchools] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [attendanceChallenge, setAttendanceChallenge] = useState<Challenge | null>(null);
+  const [attendanceList, setAttendanceList] = useState<any[]>([]);
+  const [allPeople, setAllPeople] = useState<any[]>([]);
+  const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set());
+  const [searchQuery, setSearchQuery] = useState('');
+  const [savingAttendance, setSavingAttendance] = useState(false);
   const [editing, setEditing] = useState<Challenge | null>(null);
 
   const load = () => {
@@ -95,6 +101,42 @@ export function OSChallenges() {
     if (res.ok) load();
   };
 
+  const openAttendance = async (c: Challenge) => {
+    setAttendanceChallenge(c);
+    try {
+      const [att, ppl] = await Promise.all([
+        authJson<{ attendance: any[] }>(`/api/os-challenges/${c.id}/attendance`).catch(() => ({ attendance: [] })),
+        authJson<{ results: any[] }>("/api/people/search?q=").catch(() => ({ results: [] })),
+      ]);
+      setAttendanceList(att.attendance || []);
+      setAllPeople(ppl.results || []);
+      setCheckedIds(new Set((att.attendance || []).map((a: any) => a.personId)));
+      setSearchQuery("");
+    } catch {}
+  };
+
+  const togglePerson = (id: number) => {
+    const next = new Set(checkedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setCheckedIds(next);
+  };
+
+  const saveAttendance = async () => {
+    if (!attendanceChallenge) return;
+    setSavingAttendance(true);
+    try {
+      await authFetch(`/api/os-challenges/${attendanceChallenge.id}/attendance`, {
+        method: "PUT",
+        body: JSON.stringify({ attendeeIds: Array.from(checkedIds) }),
+      });
+      setAttendanceChallenge(null);
+      load();
+    } finally {
+      setSavingAttendance(false);
+    }
+  };
+
   return (
     <div className="max-w-5xl">
       <div className="flex justify-between items-center mb-6">
@@ -146,6 +188,7 @@ export function OSChallenges() {
                       </span>
                     </td>
                     <td className="p-3 text-right space-x-2 whitespace-nowrap">
+                      <button onClick={() => openAttendance(c)} className="text-xs bg-gray-700 text-white px-2 py-1 rounded">Attendance</button>
                       <button onClick={() => handleEdit(c)} className="text-xs bg-blue-600 text-white px-2 py-1 rounded">Edit</button>
                       {c.status !== 'resolved' && (
                         <button onClick={() => handleMarkResolved(c.id)} className="text-xs bg-green-600 text-white px-2 py-1 rounded">
@@ -235,6 +278,36 @@ export function OSChallenges() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {attendanceChallenge && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="p-4 border-b">
+              <h3 className="font-bold">{attendanceChallenge.description}</h3>
+              <p className="text-xs text-gray-500">{new Date(attendanceChallenge.date).toLocaleDateString()}</p>
+            </div>
+            <div className="p-3 border-b">
+              <input type="text" placeholder="Search members..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full p-2 border rounded text-sm" />
+              <p className="text-xs text-gray-500 mt-1">{checkedIds.size} members selected</p>
+            </div>
+            <div className="flex-1 overflow-y-auto p-2">
+              {allPeople.filter((p: any) => p.fullName.toLowerCase().includes(searchQuery.toLowerCase())).map((p: any) => (
+                <label key={p.id} className="flex items-center p-2 hover:bg-gray-50 cursor-pointer border-b">
+                  <input type="checkbox" checked={checkedIds.has(p.id)} onChange={() => togglePerson(p.id)} className="mr-3 w-4 h-4" />
+                  <span className="flex-1 text-sm">{p.fullName}</span>
+                  {p.phone && <span className="text-xs text-gray-400">{p.phone}</span>}
+                </label>
+              ))}
+            </div>
+            <div className="p-4 border-t flex gap-2">
+              <button onClick={() => setAttendanceChallenge(null)} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+              <button onClick={saveAttendance} disabled={savingAttendance} className="flex-1 bg-blue-600 text-white p-2 rounded disabled:bg-gray-400">
+                {savingAttendance ? "Saving..." : `Save Attendance (${checkedIds.size})`}
+              </button>
+            </div>
           </div>
         </div>
       )}
