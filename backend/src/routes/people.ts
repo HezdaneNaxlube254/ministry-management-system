@@ -8,6 +8,7 @@ peopleRoutes.get('/search', async (c) => {
   const query = c.req.query('q') || '';
   const results = await peopleService.search(query);
   return c.json({ results });
+});
 
 // Direct member creation (all exec can create)
 peopleRoutes.post('/create', async (c) => {
@@ -27,12 +28,10 @@ peopleRoutes.post('/create', async (c) => {
   return c.json({ person: result.person }, 201);
 });
 
-});
-
 peopleRoutes.post('/', async (c) => {
   const body = await c.req.json();
   if (!body.fullName || typeof body.fullName !== 'string') return c.json({ error: 'fullName is required' }, 400);
-  const force = body.force === true; 
+  const force = body.force === true;
   try {
     const result = await peopleService.addPerson(body.fullName, body.phone || null, force);
     if (result.warning) return c.json({ warning: result.warning, duplicates: result.duplicates }, 409);
