@@ -52,7 +52,7 @@ export function AdminLayout() {
         {isMenuOpen && (
           <>
             <div className="fixed inset-0 bg-black/20 z-30" onClick={closeMenu} aria-hidden="true" />
-            <div className="absolute left-0 right-0 top-full bg-white shadow-lg border-t border-gray-200 z-40 max-h-[calc(100vh-4rem)] flex flex-col">
+            <div className="absolute left-0 right-0 top-full bg-white shadow-lg border-t border-gray-200 z-40 max-h-[calc(100dvh-4rem)] flex flex-col">
               {/* Scrollable nav area */}
               <div className="flex-1 overflow-y-auto">
                 <NavLink to="/admin" icon={Home} label="Dashboard" />
