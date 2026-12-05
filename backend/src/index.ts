@@ -4,6 +4,7 @@ import { logger } from 'hono/logger';
 import { authRoutes } from './routes/auth';
 import { peopleRoutes } from './routes/people';
 import { targetRoutes } from './routes/targets';
+import { goalsRoutes } from './routes/goals';
 import { reportRoutes } from './routes/reports';
 import { treasuryRoutes } from './routes/treasury';
 import { adminRoutes } from './routes/admin';
@@ -35,6 +36,7 @@ app.route('/api/password', passwordMgmtRoutes);
 
 app.use('/api/*', requireSession);
 app.route('/api/targets', targetRoutes);
+app.route('/api/goals', goalsRoutes);
 
 app.use('/api/*', requireOnboarded);
 app.route('/api/people', peopleRoutes);
