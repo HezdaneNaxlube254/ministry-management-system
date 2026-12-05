@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { authJson } from '../lib/api';
 
 export function People() {
@@ -35,7 +36,7 @@ export function People() {
           <tbody>
             {people.map(p => (
               <tr key={p.id} className="border-b hover:bg-gray-50">
-                <td className="p-2 font-medium">{p.fullName}</td>
+                <td className="p-2 font-medium"><Link to={`/admin/people/${p.id}`} className="text-blue-600 hover:underline">{p.fullName}</Link></td>
                 <td className="p-2 text-sm text-gray-500">{p.phone || '-'}</td>
                 <td className="p-2 text-sm text-gray-500">{new Date(p.joinedAt).toLocaleDateString()}</td>
                 <td className="p-2 text-center">
