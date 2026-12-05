@@ -143,6 +143,10 @@ export function Treasury() {
 
   return (
     <div className="space-y-6">
+      {/* Print-only logo header */}
+      <div className="hidden print:block text-center mb-4">
+        <Logo size="lg" className="mx-auto" />
+      </div>
       <div className="flex justify-between items-center print:hidden">
         <h1 className="text-2xl font-bold">{editingId ? 'Edit Transaction' : 'Treasury Ledger'}</h1>
         <div className="flex gap-2">

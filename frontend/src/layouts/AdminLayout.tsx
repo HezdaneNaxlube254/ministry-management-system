@@ -80,6 +80,12 @@ export function AdminLayout() {
             </div>
           </>
         )}
+      {isExec && (
+        <Link to="/admin/minutes" onClick={closeMenu} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-100 text-gray-700 font-medium border-b border-gray-100">
+          <ScrollText size={18} />
+          <span>Minutes</span>
+        </Link>
+      )}
       </nav>
 
       <main className="max-w-6xl mx-auto px-3 md:px-6 pb-12 print:max-w-none print:p-0">

@@ -500,27 +500,226 @@ export function Minutes() {
                 </div>
               </section>
 
-              {/* Section 3 — Discussion & Decisions (agenda items with nested actions) */}
+              {/* Section 3 — Discussion & Decisions */}
+              <section>
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="font-bold text-sm text-blue-700">3. Discussion & Decisions</h3>
+                  <button type="button" onClick={addAgenda} className="text-xs bg-blue-600 text-white px-2 py-1 rounded">+ Add Agenda Item</button>
+                </div>
+                <div className="space-y-2">
+                  {(editing.agendas || []).map((a: any, i: number) => (
+                    <div key={i} className="border rounded p-2 bg-gray-50 space-y-1">
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs font-semibold">Agenda Item {i + 1}</span>
+                        {(editing.agendas || []).length > 1 && (
+                          <button type="button" onClick={() => removeAgenda(i)} className="text-red-500 text-xs">Remove</button>
+                        )}
+                      </div>
+                      <input value={a.title} onChange={e => updateAgenda(i, 'title', e.target.value)} placeholder="Agenda title" className="w-full p-1 border rounded text-sm" />
+                      <textarea value={a.discussion} onChange={e => updateAgenda(i, 'discussion', e.target.value)} placeholder="Brief summary of discussion" rows={2} className="w-full p-1 border rounded text-sm" />
+                      <input value={a.decision} onChange={e => updateAgenda(i, 'decision', e.target.value)} placeholder="Decision made" className="w-full p-1 border rounded text-sm" />
+                      <input value={a.openQuestion} onChange={e => updateAgenda(i, 'openQuestion', e.target.value)} placeholder="Open question / Risk (optional)" className="w-full p-1 border rounded text-sm" />
+
+                      {/* Per-agenda actions */}
+                      {(a.actions || []).map((act: any, ai: number) => (
+                        <div key={ai} className="ml-3 p-2 border-l-2 border-blue-300 bg-white grid grid-cols-1 md:grid-cols-4 gap-1">
+                          <input value={act.description} onChange={e => {
+                            const updated = [...editing.agendas];
+                            updated[i] = { ...a, actions: a.actions.map((x: any, xi: number) => xi === ai ? { ...x, description: e.target.value } : x) };
+                            setEditing({ ...editing, agendas: updated });
+                          }} placeholder="Action item" className="p-1 border rounded text-xs md:col-span-2" />
+                          <select value={act.assignedRole || ''} onChange={e => {
+                            const updated = [...editing.agendas];
+                            updated[i] = { ...a, actions: a.actions.map((x: any, xi: number) => xi === ai ? { ...x, assignedRole: e.target.value } : x) };
+                            setEditing({ ...editing, agendas: updated });
+                          }} className="p-1 border rounded text-xs">
+                            <option value="">Role...</option>
+                            {EXEC_ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                          </select>
+                          <div className="flex gap-1">
+                            <input type="date" value={act.dueDate || ''} onChange={e => {
+                              const updated = [...editing.agendas];
+                              updated[i] = { ...a, actions: a.actions.map((x: any, xi: number) => xi === ai ? { ...x, dueDate: e.target.value } : x) };
+                              setEditing({ ...editing, agendas: updated });
+                            }} className="flex-1 p-1 border rounded text-xs" />
+                            <button type="button" onClick={() => {
+                              const updated = [...editing.agendas];
+                              updated[i] = { ...a, actions: a.actions.filter((_: any, xi: number) => xi !== ai) };
+                              setEditing({ ...editing, agendas: updated });
+                            }} className="text-red-500 px-1">×</button>
+                          </div>
+                        </div>
+                      ))}
+                      <button type="button" onClick={() => {
+                        const updated = [...editing.agendas];
+                        updated[i] = { ...a, actions: [...(a.actions || []), { description: '', assignedRole: '', dueDate: '' }] };
+                        setEditing({ ...editing, agendas: updated });
+                      }} className="text-xs text-blue-600 hover:underline">
+                        + Add Action for this agenda item
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Section 4 — Action Items */}
+              <section>
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="font-bold text-sm text-blue-700">4. Action Items</h3>
+                  <button type="button" onClick={addAction} className="text-xs bg-blue-600 text-white px-2 py-1 rounded">+ Add Action</button>
+                </div>
+                <div className="space-y-2">
+                  {(editing.actions || []).map((a: any, i: number) => (
+                    <div key={i} className="border rounded p-2 bg-gray-50 grid grid-cols-1 md:grid-cols-4 gap-2">
+                      <input value={a.description} onChange={e => updateAction(i, 'description', e.target.value)} placeholder="Action / deliverable" className="p-1 border rounded text-sm md:col-span-2" />
+                      <select value={a.assignedRole} onChange={e => updateAction(i, 'assignedRole', e.target.value)} className="p-1 border rounded text-sm">
+                        <option value="">Assign to role...</option>
+                        {EXEC_ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                      </select>
+                      <div className="flex gap-1">
+                        <input type="date" value={a.dueDate} onChange={e => updateAction(i, 'dueDate', e.target.value)} className="flex-1 p-1 border rounded text-sm" />
+                        <button type="button" onClick={() => removeAction(i)} className="text-red-500 px-2">×</button>
+                      </div>
+                    </div>
+                  ))}
+                  {(editing.actions || []).length === 0 && (
+                    <p className="text-xs text-gray-500 text-center p-2">No action items yet.</p>
+                  )}
+                </div>
+              </section>
+
+              {/* Closing */}
+              <section>
+                <h3 className="font-bold text-sm mb-2 text-blue-700">Closing</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Next Meeting Date</label>
+                    <input type="date" value={editing.nextMeetingDate} onChange={e => updateField('nextMeetingDate', e.target.value)} className="w-full p-2 border rounded text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Closing Prayer By</label>
+                    <input value={editing.closingPrayer} onChange={e => updateField('closingPrayer', e.target.value)} placeholder="Name" className="w-full p-2 border rounded text-sm" />
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div className="p-4 border-t flex gap-2 bg-gray-50">
+              <button onClick={() => setEditing(null)} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+              <button onClick={saveMinutes} className="flex-1 bg-blue-600 text-white p-2 rounded font-bold">
+                {editing.id ? 'Update Minutes' : 'Save Draft'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewing && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-2 overflow-y-auto print:p-0 print:bg-white print:static print:overflow-visible">
+          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full my-8 p-8 print:shadow-none print:max-w-none print:my-0 print:rounded-none">
+            {/* Header — hide buttons when printing */}
+            <div className="flex justify-between items-start mb-6 print:hidden">
+              <div>
+                <h2 className="text-xl font-bold">{viewing.minutes.reference}</h2>
+                <p className="text-sm text-gray-500">
+                  {MEETING_TYPES.find(t => t.value === viewing.minutes.meetingType)?.label} • {new Date(viewing.minutes.date).toLocaleDateString()}
+                </p>
+              </div>
+              <button onClick={() => setViewing(null)} className="text-gray-500 hover:text-red-600 text-2xl">×</button>
+            </div>
+
+            {/* Print content — this is the professional format */}
+            <div className="space-y-5 text-sm leading-relaxed">
+              {/* Title block */}
+                <div className="flex justify-center mb-2"><Logo size="lg" /></div>
+              <div className="text-center border-b pb-3 print:border-b-2 print:border-black">
+                <h1 className="text-2xl font-bold mb-1">Meeting Minutes</h1>
+                <p className="text-base font-semibold text-gray-700">
+                  {MEETING_TYPES.find(t => t.value === viewing.minutes.meetingType)?.label || viewing.minutes.meetingType}
+                </p>
+                <p className="text-xs text-gray-500 font-mono mt-1">{viewing.minutes.reference}</p>
+              </div>
+
+              {/* Meeting info block */}
+              <div className="grid grid-cols-2 gap-2 bg-gray-50 p-3 rounded print:bg-white print:border print:border-gray-300">
+                <div><strong>Date & Time:</strong> {new Date(viewing.minutes.date).toLocaleDateString()} {viewing.minutes.startTime && `| ${viewing.minutes.startTime} – ${viewing.minutes.endTime}`}</div>
+                <div><strong>Location:</strong> {viewing.minutes.venue || '—'}</div>
+                <div><strong>Chair:</strong> {viewing.minutes.presidingName || '—'}</div>
+                <div><strong>Minute Taker:</strong> {viewing.minutes.recordingName || '—'}</div>
+              </div>
+
+              {/* Attendance */}
+              <div>
+                <strong className="block mb-1">Attendance:</strong>
+                <div className="ml-3 space-y-2 text-xs">
+                  <div>
+                    <strong>Present:</strong>
+                    {(() => {
+                      const present = (viewing.attendees || []).filter((a: any) => a.category === 'present');
+                      return present.length > 0 ? (
+                        <ol className="list-decimal list-inside ml-3">
+                          {present.map((a: any, i: number) => <li key={i}>{a.name}</li>)}
+                        </ol>
+                      ) : <span> —</span>;
+                    })()}
+                  </div>
+                  <div>
+                    <strong>Absent with Apology:</strong>
+                    {(() => {
+                      const apologies = (viewing.attendees || []).filter((a: any) => a.category === 'apology');
+                      return apologies.length > 0 ? (
+                        <ol className="list-decimal list-inside ml-3">
+                          {apologies.map((a: any, i: number) => <li key={i}>{a.name}{a.reason ? ` (${a.reason})` : ''}</li>)}
+                        </ol>
+                      ) : <span> —</span>;
+                    })()}
+                  </div>
+                  <div>
+                    <strong>Absent:</strong>
+                    {(() => {
+                      const absent = (viewing.attendees || []).filter((a: any) => a.category === 'absent');
+                      return absent.length > 0 ? (
+                        <ol className="list-decimal list-inside ml-3">
+                          {absent.map((a: any, i: number) => <li key={i}>{a.name}</li>)}
+                        </ol>
+                      ) : <span> —</span>;
+                    })()}
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 1 */}
+              {viewing.minutes.mattersArising && (
+                <div>
+                  <h3 className="font-bold text-base border-b pb-1 mb-2">1. Purpose & Recap / Matters Arising</h3>
+                  <div className="whitespace-pre-wrap ml-3">{viewing.minutes.mattersArising}</div>
+                </div>
+              )}
+
+              {/* Section 2 */}
+              {viewing.minutes.previousMinutesAdopted && (
+                <div>
+                  <h3 className="font-bold text-base border-b pb-1 mb-2">2. Previous Minutes & Agenda Approval</h3>
+                  <div className="ml-3 whitespace-pre-wrap">{viewing.minutes.previousMinutesAdopted}</div>
+                </div>
+              )}
+
+              {/* Section 3 — Agenda + Nested Actions */}
               {viewing.agenda && viewing.agenda.length > 0 && (
                 <div>
                   <h3 className="font-bold text-base border-b pb-1 mb-2">3. Discussion & Decisions</h3>
                   <div className="ml-3 space-y-4">
                     {viewing.agenda.map((ag: any, idx: number) => {
+                      // Filter actions for this agenda
                       const agendaActions = (viewing.actions || []).filter((a: any) => a.agendaItemId === ag.id);
                       return (
                         <div key={ag.id}>
                           <h4 className="font-semibold text-sm mb-1">{idx + 1}. {ag.heading}</h4>
-                          {ag.discussion && (
-                            <p className="ml-3 whitespace-pre-wrap text-sm">{ag.discussion}</p>
-                          )}
-                          {ag.resolution && (
-                            <p className="ml-3 whitespace-pre-wrap text-sm mt-1">
-                              <strong>Resolution:</strong> {ag.resolution}
-                            </p>
-                          )}
+                          {ag.discussion && <p className="ml-3 whitespace-pre-wrap text-sm">{ag.discussion}</p>}
+                          {ag.resolution && <p className="ml-3 whitespace-pre-wrap text-sm mt-1"><strong>Resolution:</strong> {ag.resolution}</p>}
                           {agendaActions.length > 0 && (
-                            <div className="ml-3 mt-2 pl-3 border-l-2 border-blue-400">
-                              <p className="text-xs font-semibold mb-1 text-blue-700">Actions from this item:</p>
+                            <div className="ml-3 mt-2 pl-3 border-l-2 border-gray-400">
+                              <p className="text-xs font-semibold mb-1">Actions from this item:</p>
                               <table className="w-full text-xs border-collapse">
                                 <thead>
                                   <tr className="border-y border-gray-300">
@@ -534,8 +733,8 @@ export function Minutes() {
                                   {agendaActions.map((a: any) => (
                                     <tr key={a.id} className="border-b border-gray-200">
                                       <td className="p-1">{a.description}</td>
-                                      <td className="p-1 capitalize">{a.assignedRole || a.ownerRole || "—"}</td>
-                                      <td className="p-1">{a.dueDate ? new Date(a.dueDate).toLocaleDateString() : "—"}</td>
+                                      <td className="p-1 capitalize">{a.assignedRole || '—'}</td>
+                                      <td className="p-1">{a.dueDate ? new Date(a.dueDate).toLocaleDateString() : '—'}</td>
                                       <td className="p-1 capitalize">{a.reviewStatus || a.status}</td>
                                     </tr>
                                   ))}
@@ -560,9 +759,9 @@ export function Minutes() {
                     <table className="w-full text-xs border-collapse">
                       <thead>
                         <tr className="border-y-2 border-black">
-                          <th className="p-1 text-left">Action</th>
+                          <th className="p-1 text-left">Action Item</th>
                           <th className="p-1 text-left">Owner</th>
-                          <th className="p-1 text-left">Due</th>
+                          <th className="p-1 text-left">Due Date</th>
                           <th className="p-1 text-left">Status</th>
                         </tr>
                       </thead>
@@ -570,8 +769,8 @@ export function Minutes() {
                         {generalActions.map((a: any) => (
                           <tr key={a.id} className="border-b border-gray-300">
                             <td className="p-1">{a.description}</td>
-                            <td className="p-1 capitalize">{a.assignedRole || a.ownerRole || "—"}</td>
-                            <td className="p-1">{a.dueDate ? new Date(a.dueDate).toLocaleDateString() : "—"}</td>
+                            <td className="p-1 capitalize">{a.assignedRole || a.ownerRole || '—'}</td>
+                            <td className="p-1">{a.dueDate ? new Date(a.dueDate).toLocaleDateString() : '—'}</td>
                             <td className="p-1 capitalize">{a.reviewStatus || a.status}</td>
                           </tr>
                         ))}
@@ -580,6 +779,19 @@ export function Minutes() {
                   </div>
                 );
               })()}
+
+              {/* Closing */}
+              {viewing.minutes.closingPrayer && (
+                <div>
+                  <h3 className="font-bold text-base border-b pb-1 mb-2">Closing</h3>
+                  <div className="ml-3">
+                    <div><strong>Closing Prayer:</strong> {viewing.minutes.closingPrayer}</div>
+                    {viewing.minutes.nextMeetingDate && (
+                      <div><strong>Next Meeting:</strong> {new Date(viewing.minutes.nextMeetingDate).toLocaleDateString()}</div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Status footer */}
               <div className="text-xs text-gray-500 text-center pt-4 border-t print:border-t-2 print:border-black">
