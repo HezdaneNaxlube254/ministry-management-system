@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { authRoutes } from './routes/auth';
 import { peopleRoutes } from './routes/people';
+import { personActivityRoutes } from './routes/personActivity';
 import { targetRoutes } from './routes/targets';
 import { goalsRoutes } from './routes/goals';
 import { reportRoutes } from './routes/reports';
@@ -40,6 +41,7 @@ app.route('/api/goals', goalsRoutes);
 
 app.use('/api/*', requireOnboarded);
 app.route('/api/people', peopleRoutes);
+app.route('/api/people', personActivityRoutes);
 app.route('/api/reports', reportRoutes);
 app.route('/api/reports', reportEditRoutes);
 app.route('/api/treasury', treasuryRoutes);
