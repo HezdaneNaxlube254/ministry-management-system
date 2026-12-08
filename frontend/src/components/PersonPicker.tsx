@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 
 interface Person {
   id: number;
-  memberNumber?: string;
   fullName: string;
   phone?: string;
 }
@@ -125,14 +124,9 @@ export function PersonPicker({ onSelect, label }: PersonPickerProps) {
                 setQuery('');
                 setResults([]);
               }}
-              className="p-2 hover:bg-blue-50 cursor-pointer text-sm flex justify-between items-center"
+              className="p-2 hover:bg-blue-50 cursor-pointer text-sm flex justify-between"
             >
-              <div className="flex items-center gap-2">
-                {p.memberNumber && (
-                  <span className="bg-blue-100 text-blue-700 text-xs px-1.5 py-0.5 rounded font-mono">{p.memberNumber}</span>
-                )}
-                <span>{p.fullName}</span>
-              </div>
+              <span>{p.fullName}</span>
               <span className="text-gray-400 text-xs">{p.phone || 'No phone'}</span>
             </li>
           ))}
