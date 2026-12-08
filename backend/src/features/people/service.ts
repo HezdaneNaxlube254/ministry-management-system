@@ -8,7 +8,14 @@ export class PeopleService {
     const db = getDb();
     if (!query) return await db.select().from(people).limit(50);
     const normQuery = `%${normalizeName(query)}%`;
-    return await db.select().from(people).where(ilike(people.normalizedName, normQuery)).limit(20);
+    const upperQuery = `%${query.toUpperCase()}%`;
+    const { or } = await import('drizzle-orm');
+    return await db.select().from(people).where(
+      or(
+        ilike(people.normalizedName, normQuery),
+        ilike(people.memberNumber, upperQuery)
+      )
+    ).limit(20);
   }
 
   async checkDuplicates(fullName: string): Promise<string[]> {

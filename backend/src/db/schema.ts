@@ -22,6 +22,7 @@ export const sessions = pgTable('sessions', {
 
 export const people = pgTable('people', {
   id: serial('id').primaryKey(),
+  memberNumber: text('member_number').unique(),
   fullName: text('full_name').notNull(),
   normalizedName: text('normalized_name').notNull(),
   phone: text('phone').unique(),

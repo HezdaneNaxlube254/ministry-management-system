@@ -121,6 +121,7 @@ export function People() {
           <tbody>
             {people.filter(p => { if (filterMemberType !== 'all' && p.memberType !== filterMemberType) return false; if (filterYear !== 'all' && p.yearOfStudy !== filterYear) return false; return true; }).map(p => (
               <tr key={p.id} className="border-b hover:bg-gray-50">
+                  <td className="p-2 font-mono text-xs text-blue-600">{p.memberNumber || "—"}</td>
                 <td className="p-2 font-medium"><Link to={`/admin/people/${p.id}`} className="text-blue-600 hover:underline">{p.fullName}</Link></td>
                 <td className="p-2 text-sm text-gray-500">{p.phone || '-'}</td>
                 <td className="p-2 text-sm text-gray-500">{new Date(p.joinedAt).toLocaleDateString()}</td>

@@ -26,18 +26,25 @@ peopleRoutes.post('/create', async (c) => {
     return c.json({ warning: result.warning, duplicates: result.duplicates }, 409);
   }
 
-  // Save additional fields
+  // Save additional fields + generate member number
   if (!result.person) {
     return c.json({ error: 'Person creation failed' }, 500);
   }
 
   const { getDb } = await import('../db/client');
   const { people } = await import('../db/schema');
-  const { eq } = await import('drizzle-orm');
+  const { eq, sql } = await import('drizzle-orm');
   const db = getDb();
+
+  // Generate next member number
+  const [countRow] = await db.select({ n: sql<number>`count(*)::int` }).from(people);
+  const nextNum = (countRow?.n || 0) + 1;
+  const memberNumber = `M${String(nextNum).padStart(3, '0')}`;
+
   const [updated] = await db.update(people).set({
     memberType: body.memberType || 'new',
     yearOfStudy: body.yearOfStudy || null,
+    memberNumber,
   }).where(eq(people.id, result.person.id)).returning();
 
   return c.json({ person: updated }, 201);
