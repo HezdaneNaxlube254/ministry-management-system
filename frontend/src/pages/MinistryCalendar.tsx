@@ -1,0 +1,174 @@
+import { useState, useEffect } from 'react';
+import { authFetch, authJson } from '../lib/api';
+
+interface CalendarItem {
+  id: number;
+  date: string;
+  title: string | null;
+  subtitle: string | null;
+  kind: string;
+  color: string;
+  type?: string;
+  schoolName?: string | null;
+}
+
+const COLOR_CLASSES: Record<string, string> = {
+  purple: 'bg-purple-500 text-white',
+  indigo: 'bg-indigo-500 text-white',
+  pink: 'bg-pink-500 text-white',
+  emerald: 'bg-emerald-500 text-white',
+  orange: 'bg-orange-500 text-white',
+  blue: 'bg-blue-500 text-white',
+};
+
+export function MinistryCalendar() {
+  const role = localStorage.getItem('userRole') || '';
+  const isVC = role === 'mum' || role === 'vc';
+  const isChair = role === 'chair' || role === 'patron';
+
+  const [monthOffset, setMonthOffset] = useState(0);
+  const [items, setItems] = useState<CalendarItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAddMonday, setShowAddMonday] = useState(false);
+
+  const baseDate = new Date();
+  baseDate.setMonth(baseDate.getMonth() + monthOffset);
+  baseDate.setDate(1);
+  const monthStart = new Date(baseDate);
+  const monthEnd = new Date(baseDate.getFullYear(), baseDate.getMonth() + 1, 0, 23, 59, 59);
+
+  const load = () => {
+    setLoading(true);
+    const url = `/api/calendar-unified?start=${monthStart.toISOString()}&end=${monthEnd.toISOString()}`;
+    authJson<{ items: CalendarItem[] }>(url)
+      .then(d => setItems(d.items || []))
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => { load(); }, [monthOffset]);
+
+  const itemsByDay: Record<number, CalendarItem[]> = {};
+  items.forEach(item => {
+    const d = new Date(item.date);
+    if (d.getMonth() === monthStart.getMonth() && d.getFullYear() === monthStart.getFullYear()) {
+      const day = d.getDate();
+      if (!itemsByDay[day]) itemsByDay[day] = [];
+      itemsByDay[day].push(item);
+    }
+  });
+
+  const handleAddMonday = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const data = new FormData(form);
+    const res = await authFetch('/api/calendar', {
+      method: 'POST',
+      body: JSON.stringify({
+        date: data.get('date'),
+        topic: data.get('topic'),
+        speaker: data.get('speaker'),
+        standbySpeaker: data.get('standbySpeaker') || null,
+      }),
+    });
+    if (res.ok) {
+      form.reset();
+      setShowAddMonday(false);
+      load();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      alert('Failed: ' + (err.error || 'Unknown'));
+    }
+  };
+
+  const daysInMonth = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
+  const firstDayOfWeek = monthStart.getDay();
+  const monthName = monthStart.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+  return (
+    <div className="max-w-6xl">
+      <div className="flex justify-between items-center mb-6 flex-wrap gap-2">
+        <h2 className="text-xl font-bold">Ministry Calendar</h2>
+        <div className="flex items-center gap-2">
+          <button onClick={() => setMonthOffset(monthOffset - 1)} className="bg-gray-200 px-3 py-1 rounded text-sm">← Prev</button>
+          <span className="font-semibold px-3">{monthName}</span>
+          <button onClick={() => setMonthOffset(monthOffset + 1)} className="bg-gray-200 px-3 py-1 rounded text-sm">Next →</button>
+          {(isVC || isChair) && (
+            <button onClick={() => setShowAddMonday(true)} className="bg-blue-600 text-white px-3 py-1 rounded text-sm ml-2">+ Add Monday</button>
+          )}
+        </div>
+      </div>
+
+      {loading ? (
+        <p className="text-gray-500 text-center p-6">Loading...</p>
+      ) : (
+        <div className="bg-white rounded-lg shadow overflow-hidden">
+          <div className="grid grid-cols-7 bg-gray-100 border-b">
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
+              <div key={d} className="p-2 text-xs font-semibold text-center text-gray-600">{d}</div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7">
+            {Array.from({ length: firstDayOfWeek }).map((_, i) => (
+              <div key={`empty-${i}`} className="border-r border-b min-h-[100px] bg-gray-50" />
+            ))}
+
+            {Array.from({ length: daysInMonth }).map((_, i) => {
+              const day = i + 1;
+              const dayItems = itemsByDay[day] || [];
+              const date = new Date(monthStart.getFullYear(), monthStart.getMonth(), day);
+              const isToday = date.toDateString() === new Date().toDateString();
+
+              return (
+                <div key={day} className={`border-r border-b min-h-[100px] p-1 ${isToday ? 'bg-yellow-50' : ''}`}>
+                  <div className={`text-xs font-bold mb-1 ${isToday ? 'text-blue-600' : 'text-gray-700'}`}>{day}</div>
+                  <div className="space-y-0.5">
+                    {dayItems.map((item, idx) => (
+                      <div
+                        key={`${item.id}-${idx}`}
+                        className={`text-[9px] px-1 py-0.5 rounded ${COLOR_CLASSES[item.color] || 'bg-gray-500 text-white'} truncate cursor-pointer`}
+                        title={`${item.kind}: ${item.title || ''}${item.subtitle ? ' — ' + item.subtitle : ''}`}
+                      >
+                        {item.kind === 'Ministration'
+                          ? `📍 ${item.schoolName?.split(' ')[0] || item.title || 'Ministration'}`
+                          : (item.title || item.kind)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="mt-4 flex gap-3 flex-wrap text-xs">
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-purple-500"></span> Monday Session</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-indigo-500"></span> Prayer</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-pink-500"></span> Bonding</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-500"></span> Fellowship</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-orange-500"></span> Weekend Challenge</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-blue-500"></span> Ministration</span>
+      </div>
+
+      {showAddMonday && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 className="text-lg font-bold mb-4">Add Monday Session</h3>
+            <form onSubmit={handleAddMonday} className="space-y-3">
+              <input name="date" type="date" required className="w-full p-2 border rounded text-sm" />
+              <input name="topic" required placeholder="Topic" className="w-full p-2 border rounded text-sm" />
+              <input name="speaker" required placeholder="Speaker" className="w-full p-2 border rounded text-sm" />
+              <input name="standbySpeaker" placeholder="Standby speaker" className="w-full p-2 border rounded text-sm" />
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddMonday(false)} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+                <button type="submit" className="flex-1 bg-blue-600 text-white p-2 rounded">Add</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
