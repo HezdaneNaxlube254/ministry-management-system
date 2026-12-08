@@ -54,7 +54,7 @@ export function AdminLayout() {
             <div className="fixed inset-0 bg-black/20 z-30" onClick={closeMenu} aria-hidden="true" />
             <div className="absolute left-0 right-0 top-full bg-white shadow-lg border-t border-gray-200 z-40 max-h-[calc(100dvh-4rem)] flex flex-col">
               {/* Scrollable nav area */}
-              <div className="flex-1 overflow-y-auto">
+              <div className="flex-1 min-h-0 overflow-y-auto">
                 <NavLink to="/admin" icon={Home} label="Dashboard" />
 
                 {isExec && <NavLink to="/admin/messages" icon={MessageSquare} label="Messages" />}
