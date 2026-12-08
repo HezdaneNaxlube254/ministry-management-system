@@ -112,6 +112,7 @@ export function People() {
         <table className="w-full text-left border-collapse min-w-[600px]">
           <thead>
             <tr className="border-b bg-gray-50">
+	      <th className="p-2 w-12">#</th>
               <th className="p-2">Name</th>
               <th className="p-2">Phone</th>
               <th className="p-2">Joined</th>
@@ -119,9 +120,9 @@ export function People() {
             </tr>
           </thead>
           <tbody>
-            {people.filter(p => { if (filterMemberType !== 'all' && p.memberType !== filterMemberType) return false; if (filterYear !== 'all' && p.yearOfStudy !== filterYear) return false; return true; }).map(p => (
+            {people.filter(p => { if (filterMemberType !== 'all' && p.memberType !== filterMemberType) return false; if (filterYear !== 'all' && p.yearOfStudy !== filterYear) return false; return true; }).map((p, idx) => (
               <tr key={p.id} className="border-b hover:bg-gray-50">
-                  <td className="p-2 font-mono text-xs text-blue-600">{p.memberNumber || "—"}</td>
+                <td className="p-2 text-sm text-gray-400">{idx + 1}</td>
                 <td className="p-2 font-medium"><Link to={`/admin/people/${p.id}`} className="text-blue-600 hover:underline">{p.fullName}</Link></td>
                 <td className="p-2 text-sm text-gray-500">{p.phone || '-'}</td>
                 <td className="p-2 text-sm text-gray-500">{new Date(p.joinedAt).toLocaleDateString()}</td>
