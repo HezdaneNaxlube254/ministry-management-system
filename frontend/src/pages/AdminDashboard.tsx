@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { LogOut } from 'lucide-react';
 import { authJson } from '../lib/api';
 import { MyActions } from './MyActions';
 import { Logo } from '../components/Logo';
@@ -20,6 +21,13 @@ export function AdminDashboard() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
   const role = localStorage.getItem('userRole') || '';
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userRole');
+    navigate('/login');
+  };
 
   useEffect(() => {
     authJson<Summary>('/api/dashboard/summary')
@@ -47,9 +55,18 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6 relative">
       <Logo asWatermark />
-      <div>
-        <h1 className="text-2xl font-bold mb-1">Welcome back</h1>
-        <p className="text-sm text-gray-500">Your ministry at a glance</p>
+      <div className="flex justify-between items-start gap-3">
+        <div>
+          <h1 className="text-2xl font-bold mb-1">Welcome back</h1>
+          <p className="text-sm text-gray-500">Your ministry at a glance</p>
+        </div>
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-sm font-medium flex-shrink-0"
+        >
+          <LogOut size={16} />
+          Log Out
+        </button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
