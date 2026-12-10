@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
-import { authJson } from '../lib/api';
+import { authJson, authFetch } from '../lib/api';
 import { MyActions } from './MyActions';
 import { Logo } from '../components/Logo';
 
