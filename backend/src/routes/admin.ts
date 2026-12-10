@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { eq } from 'drizzle-orm';
 import { getDb } from '../db/client';
-import { accounts, schools, targets, goals, actionItems } from '../db/schema';
+import { accounts, schools, targets, goals, actionItems, sessions } from '../db/schema';
 import { NodeHasher } from '../lib/password';
 import { AppEnv } from '../types';
 import { ALL_ROLES } from '../../../shared/src/constants';
@@ -70,6 +70,7 @@ adminRoutes.delete('/accounts/:id', async (c) => {
   if (acc.role === 'chair') return c.json({ error: 'Cannot delete the chair account' }, 400);
 
   // Clean up dependencies
+  await db.delete(sessions).where(eq(sessions.accountId, id));
   await db.delete(goals).where(eq(goals.accountId, id));
   await db.delete(targets).where(eq(targets.accountId, id));
   await db.delete(actionItems).where(eq(actionItems.assignedRole, acc.role));
