@@ -176,7 +176,8 @@ export function ChairAdmin() {
                         </span>
                       </td>
                       <td className="p-2 text-right space-x-2 whitespace-nowrap">
-                        <button onClick={() => handleResetPassword(a.id, a.username)} className="text-xs bg-yellow-200 px-2 py-1 rounded">Reset</button>
+                        <button onClick={() => handleResetPassword(a.id, a.username)} className="text-xs bg-yellow-200 px-2 py-1 rounded mr-2">Reset</button>
+                        <button onClick={() => handleDeleteAccount(a.id, a.username)} className="text-xs bg-red-200 text-red-700 px-2 py-1 rounded">Remove</button>
                         <button onClick={() => handleToggleAccount(a.id)} className="text-xs bg-gray-200 px-2 py-1 rounded">{a.isActive ? 'Off' : 'On'}</button>
                       </td>
                     </tr>

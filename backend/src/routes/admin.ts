@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { eq } from 'drizzle-orm';
 import { getDb } from '../db/client';
-import { accounts, schools, targets } from '../db/schema';
+import { accounts, schools, targets, goals, actionItems } from '../db/schema';
 import { NodeHasher } from '../lib/password';
 import { AppEnv } from '../types';
 import { ALL_ROLES } from '../../../shared/src/constants';
@@ -58,6 +58,24 @@ adminRoutes.put('/accounts/:id/reset-password', async (c) => {
   const db = getDb();
   await db.update(accounts).set({ passwordHash: hash, mustChangePassword: true }).where(eq(accounts.id, id));
   return c.json({ message: 'Password reset to ministry2026' });
+});
+
+
+adminRoutes.delete('/accounts/:id', async (c) => {
+  const id = Number(c.req.param('id'));
+  const db = getDb();
+
+  const [acc] = await db.select().from(accounts).where(eq(accounts.id, id));
+  if (!acc) return c.json({ error: 'Account not found' }, 404);
+  if (acc.role === 'chair') return c.json({ error: 'Cannot delete the chair account' }, 400);
+
+  // Clean up dependencies
+  await db.delete(goals).where(eq(goals.accountId, id));
+  await db.delete(targets).where(eq(targets.accountId, id));
+  await db.delete(actionItems).where(eq(actionItems.assignedRole, acc.role));
+  
+  await db.delete(accounts).where(eq(accounts.id, id));
+  return c.json({ success: true });
 });
 
 adminRoutes.put('/accounts/:id/toggle', async (c) => {
