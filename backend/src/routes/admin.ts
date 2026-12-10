@@ -60,8 +60,8 @@ adminRoutes.put('/accounts/:id/reset-password', async (c) => {
   return c.json({ message: 'Password reset to ministry2026' });
 });
 
-
 adminRoutes.delete('/accounts/:id', async (c) => {
+  if (!requireChairOrPatron(c.get('role'))) return c.json({ error: 'Forbidden' }, 403);
   const id = Number(c.req.param('id'));
   const db = getDb();
 
@@ -69,12 +69,14 @@ adminRoutes.delete('/accounts/:id', async (c) => {
   if (!acc) return c.json({ error: 'Account not found' }, 404);
   if (acc.role === 'chair') return c.json({ error: 'Cannot delete the chair account' }, 400);
 
-  // Clean up dependencies
+  // Clean up ALL dependencies to avoid foreign key errors
+  await db.delete(auditLog).where(eq(auditLog.actorAccountId, id));
   await db.delete(sessions).where(eq(sessions.accountId, id));
   await db.delete(goals).where(eq(goals.accountId, id));
   await db.delete(targets).where(eq(targets.accountId, id));
   await db.delete(actionItems).where(eq(actionItems.assignedRole, acc.role));
   
+  // Now safely delete the account
   await db.delete(accounts).where(eq(accounts.id, id));
   return c.json({ success: true });
 });
@@ -91,35 +93,20 @@ adminRoutes.put('/accounts/:id/toggle', async (c) => {
 
 // ---------- SCHOOLS ----------
 adminRoutes.get('/schools', async (c) => {
+  if (!requireChairOrPatron(c.get('role'))) return c.json({ error: 'Forbidden' }, 403);
   const db = getDb();
-  const all = await db.select().from(schools);
-  return c.json({ schools: all });
+  const list = await db.select().from(schools);
+  return c.json({ schools: list });
 });
 
 adminRoutes.post('/schools', async (c) => {
   if (!requireChairOrPatron(c.get('role'))) return c.json({ error: 'Forbidden' }, 403);
   const body = await c.req.json();
   if (!body.name || !body.code) return c.json({ error: 'name and code required' }, 400);
+
   const db = getDb();
-
-  // Step 1: Create school
-  let school;
-  try {
-    [school] = await db.insert(schools).values({
-      name: body.name,
-      code: body.code,
-      isActive: true,
-    }).returning();
-    console.log('School created:', school.id, school.name, school.code);
-  } catch (e: any) {
-    return c.json({ error: 'School creation failed: ' + e.message }, 409);
-  }
-
-  // Step 2: Create facilitator account
   try {
     const hash = await hasher.hash('ministry2026');
-    console.log('Hash generated, length:', hash.length);
-
     const [account] = await db.insert(accounts).values({
       username: body.code,
       passwordHash: hash,
@@ -127,17 +114,17 @@ adminRoutes.post('/schools', async (c) => {
       displayName: body.name + ' Facilitator',
       mustChangePassword: true,
     }).returning();
-    console.log('Facilitator account created:', account.id, account.username);
-  } catch (e: any) {
-    // Roll back the school since account creation failed
-    console.error('Facilitator creation failed:', e.message);
-    try {
-      await db.delete(schools).where(eq(schools.id, school.id));
-    } catch {}
-    return c.json({ error: 'Facilitator account creation failed: ' + e.message }, 500);
-  }
 
-  return c.json({ school, facilitatorCreated: true }, 201);
+    const [school] = await db.insert(schools).values({
+      name: body.name,
+      code: body.code,
+    }).returning();
+
+    return c.json({ school, account: { id: account.id } }, 201);
+  } catch (e: any) {
+    if (e.message.includes('unique')) return c.json({ error: 'School name or code already exists' }, 409);
+    return c.json({ error: e.message }, 500);
+  }
 });
 
 adminRoutes.put('/schools/:id/toggle', async (c) => {
@@ -150,19 +137,12 @@ adminRoutes.put('/schools/:id/toggle', async (c) => {
   return c.json({ message: s.isActive ? 'Deactivated' : 'Activated' });
 });
 
-// ---------- TARGET APPROVALS ----------
+// ---------- TARGETS ----------
 adminRoutes.get('/targets/pending', async (c) => {
   if (!requireChairOrPatron(c.get('role'))) return c.json({ error: 'Forbidden' }, 403);
   const db = getDb();
-  const pending = await db.select({
-    id: targets.id,
-    accountId: targets.accountId,
-    metricName: targets.metricName,
-    targetValue: targets.targetValue,
-    status: targets.status,
-    createdAt: targets.createdAt,
-  }).from(targets).where(eq(targets.status, 'pending'));
-  return c.json({ targets: pending });
+  const list = await db.select().from(targets).where(eq(targets.status, 'pending'));
+  return c.json({ targets: list });
 });
 
 adminRoutes.put('/targets/:id/approve', async (c) => {
