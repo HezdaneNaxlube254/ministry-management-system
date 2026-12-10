@@ -68,6 +68,18 @@ export function ChairAdmin() {
     flash(data.message);
   };
 
+  const handleDeleteAccount = async (id: number, username: string) => {
+    if (!confirm(`Are you sure you want to permanently DELETE ${username}? This cannot be undone.`)) return;
+    const res = await authFetch(`/api/admin/accounts/${id}`, { method: 'DELETE', credentials: 'include' });
+    if (res.ok) {
+      flash(`Account "${username}" deleted.`);
+      authFetch('/api/admin/accounts').then(r => r.json()).then(d => setAccounts(d.accounts || []));
+    } else {
+      const err = await res.json();
+      flash(err.error || 'Failed to delete account');
+    }
+  };
+
   const handleToggleAccount = async (id: number) => {
     await authFetch(`/api/admin/accounts/${id}/toggle`, { method: 'PUT', credentials: 'include' });
     loadAll();
