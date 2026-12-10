@@ -23,6 +23,29 @@ export function AdminDashboard() {
   const role = localStorage.getItem('userRole') || '';
   const navigate = useNavigate();
 
+
+  const [showPassModal, setShowPassModal] = useState(false);
+  const [oldPass, setOldPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+  const [passError, setPassError] = useState('');
+
+  const handleChangeMyPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPassError('');
+    const res = await authFetch('/api/auth/change-my-password', {
+      method: 'PUT',
+      body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
+    });
+    if (res.ok) {
+      alert('Password updated successfully!');
+      setShowPassModal(false);
+      setOldPass(''); setNewPass('');
+    } else {
+      const err = await res.json();
+      setPassError(err.error || 'Failed to change password');
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('userRole');
@@ -60,13 +83,18 @@ export function AdminDashboard() {
           <h1 className="text-2xl font-bold mb-1">Welcome back</h1>
           <p className="text-sm text-gray-500">Your ministry at a glance</p>
         </div>
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-sm font-medium flex-shrink-0"
-        >
-          <LogOut size={16} />
-          Log Out
-        </button>
+        <div className="flex gap-2">
+          <button onClick={() => setShowPassModal(true)} className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-2 rounded-lg text-sm font-medium flex-shrink-0">
+            Change Password
+          </button>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-sm font-medium flex-shrink-0"
+          >
+            <LogOut size={16} />
+            Log Out
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -120,6 +148,23 @@ export function AdminDashboard() {
       </div>
 
       <MyActions />
+
+      {showPassModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-sm w-full p-6">
+            <h3 className="text-lg font-bold mb-4">Change My Password</h3>
+            {passError && <p className="text-red-500 text-sm mb-2">{passError}</p>}
+            <form onSubmit={handleChangeMyPassword} className="space-y-3">
+              <input type="password" placeholder="Current Password" required value={oldPass} onChange={e => setOldPass(e.target.value)} className="w-full p-2 border rounded text-sm" />
+              <input type="password" placeholder="New Password (min 6 chars)" required value={newPass} onChange={e => setNewPass(e.target.value)} className="w-full p-2 border rounded text-sm" />
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowPassModal(false)} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+                <button type="submit" className="flex-1 bg-blue-600 text-white p-2 rounded">Update</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -75,6 +75,29 @@ authRoutes.get('/me', async (c) => {
   return c.json({ user: session });
 });
 
+
+authRoutes.put('/change-my-password', requireSession, async (c) => {
+  const accountId = c.get('accountId');
+  const { oldPassword, newPassword } = await c.req.json();
+  
+  if (!oldPassword || !newPassword || newPassword.length < 6) {
+    return c.json({ error: 'New password must be at least 6 characters' }, 400);
+  }
+
+  const db = getDb();
+  const [acc] = await db.select().from(accounts).where(eq(accounts.id, accountId));
+  if (!acc) return c.json({ error: 'Account not found' }, 404);
+
+  const hasher = new NodeHasher();
+  const isValid = await hasher.verify(oldPassword, acc.passwordHash);
+  if (!isValid) return c.json({ error: 'Incorrect current password' }, 401);
+
+  const newHash = await hasher.hash(newPassword);
+  await db.update(accounts).set({ passwordHash: newHash, mustChangePassword: false }).where(eq(accounts.id, accountId));
+  
+  return c.json({ success: true });
+});
+
 authRoutes.post('/change-password', requireSession, async (c) => {
   const accountId = c.get('accountId');
   const body = await c.req.json();
