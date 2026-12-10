@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { eq } from 'drizzle-orm';
 import { getDb } from '../db/client';
-import { accounts, schools, targets, goals, actionItems, sessions } from '../db/schema';
+import { accounts, schools, targets, goals, actionItems, sessions, auditLog } from '../db/schema';
 import { NodeHasher } from '../lib/password';
 import { AppEnv } from '../types';
 import { ALL_ROLES } from '../../../shared/src/constants';
