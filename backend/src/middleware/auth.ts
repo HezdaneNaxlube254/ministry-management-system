@@ -34,6 +34,26 @@ export async function requireSession(c: Context, next: Next) {
 export async function requireOnboarded(c: Context, next: Next) {
   const role = c.get('role') as string;
   const accountId = c.get('accountId') as number;
+  const path = c.req.path;
+
+  // Bypass onboarding for read-only/shared pages AND the goals endpoint itself
+  const bypassPaths = [
+    '/api/dashboard', 
+    '/api/people', 
+    '/api/events', 
+    '/api/calendar', 
+    '/api/auth', 
+    '/api/os-challenges', 
+    '/api/reports', 
+    '/api/minutes', 
+    '/api/actions', 
+    '/api/messages',
+    '/api/goals'
+  ];
+  
+  if (bypassPaths.some(p => path.startsWith(p))) {
+    return await next();
+  }
 
   // Only exec members (except Chair) require onboarding
   const rolesRequiringOnboarding = EXEC_ROLES.filter(r => r !== 'chair');
@@ -41,7 +61,6 @@ export async function requireOnboarded(c: Context, next: Next) {
   if (rolesRequiringOnboarding.includes(role as any)) {
     const db = getDb();
 
-    // Check both targets (legacy) and goals (new) — pass if either exists
     const userTargets = await db.select().from(targets).where(eq(targets.accountId, accountId)).limit(1);
     const userGoals = await db.select().from(goals).where(eq(goals.accountId, accountId)).limit(1);
 
