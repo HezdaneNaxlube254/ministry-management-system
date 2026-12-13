@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { LoginSchema } from '../../../shared/src/schemas/auth';
 import { NodeHasher } from '../lib/password';
 import { generateSessionToken, hashSessionToken } from '../lib/session';
