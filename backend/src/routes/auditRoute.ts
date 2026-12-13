@@ -8,7 +8,7 @@ export const auditRoute = new Hono<AppEnv>();
 
 auditRoute.get('/', async (c) => {
   const role = c.get('role');
-  if (role !== 'chair' && role !== 'patron') {
+  if (role !== 'chair') {
     return c.json({ error: 'Forbidden — Chair only' }, 403);
   }
 

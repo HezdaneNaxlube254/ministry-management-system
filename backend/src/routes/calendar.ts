@@ -75,7 +75,7 @@ calendarRoutes.put('/:id', async (c) => {
 // Delete
 calendarRoutes.delete('/:id', async (c) => {
   const role = c.get('role');
-  if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
+  if (role !== 'chair') return c.json({ error: 'Forbidden' }, 403);
   const id = Number(c.req.param('id'));
   const db = getDb();
   await db.delete(calendarAllocations).where(eq(calendarAllocations.id, id));

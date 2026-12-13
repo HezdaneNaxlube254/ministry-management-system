@@ -98,7 +98,7 @@ eventRoutes.put('/:id/attendance', async (c) => {
 
 eventRoutes.delete('/:id', async (c) => {
   const role = c.get('role');
-  if (role !== 'chair' && role !== 'patron') {
+  if (role !== 'chair') {
     return c.json({ error: 'Only Chair/Patron can delete events' }, 403);
   }
   const id = Number(c.req.param('id'));

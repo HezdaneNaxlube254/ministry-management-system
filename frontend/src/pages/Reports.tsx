@@ -7,7 +7,7 @@ interface Person { id: number; fullName: string; }
 export function Reports() {
   const role = localStorage.getItem('userRole') || '';
   const isFacilitator = role === 'facilitator';
-  const canEdit = role === 'chair' || role === 'patron' || role === 'secretary';
+  const canEdit = role === 'chair' || role === 'secretary';
 
   const [tab, setTab] = useState(isFacilitator ? 'add' : 'view');
   const [schools, setSchools] = useState<any[]>([]);

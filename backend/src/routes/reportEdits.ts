@@ -37,7 +37,7 @@ reportEditRoutes.put('/:id', async (c) => {
   const isLocked = policy.isLocked({ department: 'secretary', createdAt: existing.createdAt });
 
   // Role rules
-  const isChairOrPatron = role === 'chair' || role === 'patron';
+  const isChairOrPatron = role === 'chair';
   const isSecretary = role === 'secretary';
   const isFacilitator = role === 'facilitator';
 

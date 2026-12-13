@@ -70,7 +70,7 @@ goalsRoutes.get('/pending', async (c) => {
   const status = c.req.query('status') || 'pending';
 
   const role = c.get('role');
-  if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
+  if (role !== 'chair') return c.json({ error: 'Forbidden' }, 403);
 
   const db = getDb();
   const pending = await db.select({
@@ -119,7 +119,7 @@ goalsRoutes.get('/pending', async (c) => {
 // Chair: get all goals for a specific account
 goalsRoutes.get('/account/:accountId', async (c) => {
   const role = c.get('role');
-  if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
+  if (role !== 'chair') return c.json({ error: 'Forbidden' }, 403);
 
   const accountId = Number(c.req.param('accountId'));
   const db = getDb();
@@ -131,7 +131,7 @@ goalsRoutes.get('/account/:accountId', async (c) => {
 goalsRoutes.put('/:id/approve', async (c) => {
   const role = c.get('role');
   const accountId = c.get('accountId');
-  if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
+  if (role !== 'chair') return c.json({ error: 'Forbidden' }, 403);
 
   const id = Number(c.req.param('id'));
   const db = getDb();
@@ -157,7 +157,7 @@ goalsRoutes.put('/:id/approve', async (c) => {
 goalsRoutes.put('/:id/reject', async (c) => {
   const role = c.get('role');
   const accountId = c.get('accountId');
-  if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
+  if (role !== 'chair') return c.json({ error: 'Forbidden' }, 403);
 
   const id = Number(c.req.param('id'));
   const body = await c.req.json();

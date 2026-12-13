@@ -26,7 +26,7 @@ export function Events() {
     if (role === 'prayer-sec') return ['prayer'];
     if (role === 'dad' || role === 'mum') return ['bonding', 'hike'];
     if (role === 'secretary') return ['fellowship'];
-    if (role === 'chair' || role === 'patron') return ['prayer', 'bonding', 'hike', 'fellowship'];
+    if (role === 'chair') return ['prayer', 'bonding', 'hike', 'fellowship'];
     return [];
   })();
 

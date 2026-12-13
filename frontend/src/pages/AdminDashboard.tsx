@@ -103,7 +103,7 @@ export function AdminDashboard() {
 
         {/* Actions */}
         {(role !== 'facilitator') && (
-          <Tile to="/admin/action-review" color="purple" label="Actions" value={role === 'chair' || role === 'patron' ? 'Review queue' : `${s.actions.myPending} pending`} badge={s.actions.myPending > 0} />
+          <Tile to="/admin/action-review" color="purple" label="Actions" value={role === 'chair' ? 'Review queue' : `${s.actions.myPending} pending`} badge={s.actions.myPending > 0} />
         )}
 
         {/* Goals */}
@@ -127,7 +127,7 @@ export function AdminDashboard() {
         )}
 
         {/* Events */}
-        {(role === 'chair' || role === 'patron' || role === 'dad' || role === 'mum' || role === 'prayer-sec' || role === 'secretary') && (
+        {(role === 'chair' || role === 'dad' || role === 'mum' || role === 'prayer-sec' || role === 'secretary') && (
           <Tile to="/admin/events" color="emerald" label="Events" value={`${s.events.total} total`} />
         )}
 
@@ -137,12 +137,12 @@ export function AdminDashboard() {
         )}
 
         {/* OS Challenges */}
-        {(role === 'os' || role === 'chair' || role === 'patron') && (
+        {(role === 'os' || role === 'chair') && (
           <Tile to="/admin/os-challenges" color="orange" label="OS Challenges" value={`${s.osChallenges.open} open`} badge={s.osChallenges.open > 0} />
         )}
 
         {/* Admin Panel */}
-        {(role === 'chair' || role === 'patron') && (
+        {(role === 'chair') && (
           <Tile to="/admin/admin-panel" color="gray" label="Admin Panel" value="Accounts, schools, goals" />
         )}
       </div>

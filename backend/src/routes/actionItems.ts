@@ -38,7 +38,7 @@ actionItemsRoutes.get('/my', async (c) => {
 // Get ALL actions (Chair/Patron only) — for review page
 actionItemsRoutes.get('/all', async (c) => {
   const role = c.get('role');
-  if (role !== 'chair' && role !== 'patron') {
+  if (role !== 'chair') {
     return c.json({ error: 'Forbidden' }, 403);
   }
 
@@ -86,7 +86,7 @@ actionItemsRoutes.put('/:id/review', async (c) => {
   const accountId = c.get('accountId');
   const body = await c.req.json();
 
-  if (role !== 'chair' && role !== 'patron') {
+  if (role !== 'chair') {
     return c.json({ error: 'Only Chair can review actions' }, 403);
   }
 

@@ -23,7 +23,7 @@ const EXEC_ROLES = [
 
 export function Minutes() {
   const role = localStorage.getItem('userRole') || '';
-  const canCreate = role === 'secretary' || role === 'chair' || role === 'patron';
+  const canCreate = role === 'secretary' || role === 'chair';
 
   const [minutesList, setMinutesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -804,7 +804,7 @@ export function Minutes() {
             <div className="flex gap-2 mt-6 pt-4 border-t print:hidden">
               <button onClick={() => setViewing(null)} className="flex-1 bg-gray-200 p-2 rounded">Close</button>
               <button onClick={() => window.print()} className="flex-1 bg-gray-800 text-white p-2 rounded">🖨️ Print / PDF</button>
-              {(role === 'chair' || role === 'patron') && viewing.minutes.status !== 'approved' && (
+              {(role === 'chair') && viewing.minutes.status !== 'approved' && (
                 <button onClick={() => approveMinutes(viewing.minutes.id)} className="flex-1 bg-green-600 text-white p-2 rounded">
                   Approve
                 </button>

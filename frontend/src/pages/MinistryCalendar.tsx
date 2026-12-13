@@ -24,7 +24,7 @@ const COLOR_CLASSES: Record<string, string> = {
 export function MinistryCalendar() {
   const role = localStorage.getItem('userRole') || '';
   const isVC = role === 'mum' || role === 'vc';
-  const isChair = role === 'chair' || role === 'patron';
+  const isChair = role === 'chair';
 
   const [monthOffset, setMonthOffset] = useState(0);
   const [items, setItems] = useState<CalendarItem[]>([]);

@@ -25,7 +25,6 @@ export const ROLE_LABELS: Record<Role, string> = {
   treasurer: 'Treasurer',
   'prayer-sec': 'Prayer Secretary',
   facilitator: 'Facilitator',
-  'facilitator': 'Facilitator',
 };
 
 export const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;

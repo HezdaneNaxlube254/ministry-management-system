@@ -18,7 +18,7 @@ export function AdminLayout() {
 
   const canSeeEvents = ['chair', 'patron', 'prayer-sec', 'dad', 'mum', 'secretary'].includes(role || '');
   const canSeeOS = ['chair', 'patron', 'os'].includes(role || '');
-  const canSeeAdmin = role === 'chair' || role === 'patron';
+  const canSeeAdmin = role === 'chair';
   const canSeeCalendar = ['chair', 'patron', 'mum', 'vc', 'dad', 'secretary'].includes(role || '');
   const isExec = ['chair', 'patron', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'].includes(role || '');
 
@@ -59,7 +59,7 @@ export function AdminLayout() {
 
                 {isExec && <NavLink to="/admin/messages" icon={MessageSquare} label="Messages" />}
                 {isExec && <NavLink to="/admin/my-goals" icon={Target} label="My Goals" />}
-                {(role === 'chair' || role === 'patron' || role === 'treasurer') && <NavLink to="/admin/treasury" icon={DollarSign} label="Treasury" />}
+                {(role === 'chair' || role === 'treasurer') && <NavLink to="/admin/treasury" icon={DollarSign} label="Treasury" />}
                 {canSeeEvents && <NavLink to="/admin/events" icon={Calendar} label="Events" />}
                 {canSeeCalendar && <NavLink to="/admin/calendar" icon={Calendar} label="Ministry Calendar" />}
                 {(role === 'chair' || role === 'mum' || role === 'vc') && <NavLink to="/admin/assets" icon={Package} label="Assets" />}

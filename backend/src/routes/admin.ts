@@ -10,7 +10,7 @@ export const adminRoutes = new Hono<AppEnv>();
 const hasher = new NodeHasher();
 
 function requireChairOrPatron(role: string | undefined) {
-  return role === 'chair' || role === 'patron';
+  return role === 'chair';
 }
 
 // ---------- ACCOUNTS ----------
