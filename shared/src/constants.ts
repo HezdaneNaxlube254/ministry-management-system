@@ -9,7 +9,7 @@ export const EXEC_ROLES = [
   'prayer-sec',
 ] as const;
 
-export const NON_EXEC_ROLES = ['facilitator', 'patron'] as const;
+export const NON_EXEC_ROLES = ['facilitator'] as const;
 
 export const ALL_ROLES = [...EXEC_ROLES, ...NON_EXEC_ROLES] as const;
 
@@ -25,7 +25,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   treasurer: 'Treasurer',
   'prayer-sec': 'Prayer Secretary',
   facilitator: 'Facilitator',
-  patron: 'Patron',
+  'facilitator': 'Facilitator',
 };
 
 export const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;

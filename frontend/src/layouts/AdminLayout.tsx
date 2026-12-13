@@ -1,6 +1,6 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { Home, MessageSquare, Target, DollarSign, Calendar, AlertTriangle, Settings, CheckSquare, ScrollText, Key, LogOut, Menu, X } from 'lucide-react';
+import { Home, MessageSquare, Target, DollarSign, Calendar, AlertTriangle, Settings, CheckSquare, ScrollText, Key, LogOut, Menu, X, Package } from 'lucide-react';
 import { Logo } from '../components/Logo';
 
 export function AdminLayout() {
@@ -62,6 +62,7 @@ export function AdminLayout() {
                 {(role === 'chair' || role === 'patron' || role === 'treasurer') && <NavLink to="/admin/treasury" icon={DollarSign} label="Treasury" />}
                 {canSeeEvents && <NavLink to="/admin/events" icon={Calendar} label="Events" />}
                 {canSeeCalendar && <NavLink to="/admin/calendar" icon={Calendar} label="Ministry Calendar" />}
+                {(role === 'chair' || role === 'mum' || role === 'vc') && <NavLink to="/admin/assets" icon={Package} label="Assets" />}
                 {canSeeOS && <NavLink to="/admin/os-challenges" icon={AlertTriangle} label="OS Challenges" />}
                 {canSeeAdmin && <NavLink to="/admin/admin-panel" icon={Settings} label="Admin Panel" />}
                 {canSeeAdmin && <NavLink to="/admin/action-review" icon={CheckSquare} label="Action Review" />}

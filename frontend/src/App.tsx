@@ -16,6 +16,7 @@ import { MyActions } from './pages/MyActions';
 import { ActionReview } from './pages/ActionReview';
 import { MyGoals } from './pages/MyGoals';
 import { Calendar } from './pages/Calendar';
+import { Assets } from './pages/Assets';
 import { MinistryCalendar } from './pages/MinistryCalendar';
 import { Messages } from './pages/Messages';
 import { OSChallenges } from './pages/OSChallenges';
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="action-review" element={<ActionReview />} />
           <Route path="my-goals" element={<MyGoals />} />
           <Route path="calendar" element={<MinistryCalendar />} />
+          <Route path="assets" element={<Assets />} />
           <Route path="messages" element={<Messages />} />
           <Route path="os-challenges" element={<OSChallenges />} />
           <Route path="events" element={<Events />} />

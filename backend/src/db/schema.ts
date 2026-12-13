@@ -321,3 +321,14 @@ export const calendarAllocations = pgTable('calendar_allocations', {
   createdBy: integer('created_by').notNull().references(() => accounts.id),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const assets = pgTable('assets', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  quantity: integer('quantity').notNull().default(1),
+  condition: text('condition').default('good').notNull(),
+  location: text('location'),
+  notes: text('notes'),
+  lastUpdatedBy: integer('last_updated_by').references(() => accounts.id),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});

@@ -11,7 +11,6 @@ const ROLE_OPTIONS = [
   { value: 'treasurer', label: 'Treasurer' },
   { value: 'prayer-sec', label: 'Prayer Secretary' },
   { value: 'facilitator', label: 'Facilitator (per school)' },
-  { value: 'patron', label: 'Patron' },
 ];
 
 export function ChairAdmin() {
