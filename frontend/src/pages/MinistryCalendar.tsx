@@ -30,6 +30,8 @@ export function MinistryCalendar() {
   const [items, setItems] = useState<CalendarItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddMonday, setShowAddMonday] = useState(false);
+  const [editingItem, setEditingItem] = useState<CalendarItem | null>(null);
+
 
   const baseDate = new Date();
   baseDate.setMonth(baseDate.getMonth() + monthOffset);
