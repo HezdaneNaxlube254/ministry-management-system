@@ -32,7 +32,6 @@ export function MinistryCalendar() {
   const [showAddMonday, setShowAddMonday] = useState(false);
   const [editingItem, setEditingItem] = useState<CalendarItem | null>(null);
 
-
   const baseDate = new Date();
   baseDate.setMonth(baseDate.getMonth() + monthOffset);
   baseDate.setDate(1);
@@ -52,9 +51,10 @@ export function MinistryCalendar() {
 
   const itemsByDay: Record<number, CalendarItem[]> = {};
   items.forEach(item => {
-    const d = new Date(item.date);
-    if (d.getMonth() === monthStart.getMonth() && d.getFullYear() === monthStart.getFullYear()) {
-      const day = d.getDate();
+    const localDateStr = new Date(item.date).toLocaleDateString('en-CA');
+    const [year, month, day] = localDateStr.split('-').map(Number);
+    
+    if (month - 1 === monthStart.getMonth() && year === monthStart.getFullYear()) {
       if (!itemsByDay[day]) itemsByDay[day] = [];
       itemsByDay[day].push(item);
     }
@@ -80,6 +80,45 @@ export function MinistryCalendar() {
     } else {
       const err = await res.json().catch(() => ({}));
       alert('Failed: ' + (err.error || 'Unknown'));
+    }
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem) return;
+    const form = e.target as HTMLFormElement;
+    const data = new FormData(form);
+    
+    if (editingItem.kind === 'Monday Session') {
+      const res = await authFetch(`/api/calendar/${editingItem.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          date: data.get('date'),
+          topic: data.get('title'),
+          speaker: data.get('subtitle'),
+        }),
+      });
+      if (res.ok) {
+        setEditingItem(null);
+        load();
+      } else {
+        alert('Failed to update');
+      }
+    } else {
+      alert('Editing for ' + editingItem.kind + ' is not yet supported via this modal.');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!editingItem) return;
+    if (!confirm('Are you sure you want to delete this?')) return;
+    
+    const res = await authFetch(`/api/calendar/${editingItem.id}`, { method: 'DELETE' });
+    if (res.ok) {
+      setEditingItem(null);
+      load();
+    } else {
+      alert('Failed to delete');
     }
   };
 
@@ -129,7 +168,8 @@ export function MinistryCalendar() {
                     {dayItems.map((item, idx) => (
                       <div
                         key={`${item.id}-${idx}`}
-                        className={`text-[9px] px-1 py-0.5 rounded ${COLOR_CLASSES[item.color] || 'bg-gray-500 text-white'} truncate cursor-pointer`}
+                        onClick={() => setEditingItem(item)}
+                        className={`text-[9px] px-1 py-0.5 rounded ${COLOR_CLASSES[item.color] || 'bg-gray-500 text-white'} truncate cursor-pointer hover:opacity-80`}
                         title={`${item.kind}: ${item.title || ''}${item.subtitle ? ' — ' + item.subtitle : ''}`}
                       >
                         {item.kind === 'Ministration'
@@ -167,6 +207,38 @@ export function MinistryCalendar() {
                 <button type="button" onClick={() => setShowAddMonday(false)} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
                 <button type="submit" className="flex-1 bg-blue-600 text-white p-2 rounded">Add</button>
               </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {editingItem && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 className="text-lg font-bold mb-4">Edit {editingItem.kind}</h3>
+            <form onSubmit={handleEditSubmit} className="space-y-3">
+              {editingItem.kind === 'Monday Session' ? (
+                <>
+                  <input name="date" type="date" defaultValue={editingItem.date.split('T')[0]} required className="w-full p-2 border rounded" />
+                  <input name="title" defaultValue={editingItem.title || ''} required placeholder="Topic" className="w-full p-2 border rounded" />
+                  <input name="subtitle" defaultValue={editingItem.subtitle || ''} required placeholder="Speaker" className="w-full p-2 border rounded" />
+                </>
+              ) : (
+                <p className="text-sm text-gray-600">This is a <strong>{editingItem.kind}</strong>: {editingItem.title}. <br/><br/>Editing is not supported for this item type yet.</p>
+              )}
+              
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setEditingItem(null)} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+                {editingItem.kind === 'Monday Session' && (
+                  <button type="submit" className="flex-1 bg-blue-600 text-white p-2 rounded">Save Changes</button>
+                )}
+              </div>
+              
+              {(isChair) && (
+                <button type="button" onClick={handleDelete} className="w-full bg-red-100 text-red-600 p-2 rounded mt-2 font-medium hover:bg-red-200">
+                  Delete Item
+                </button>
+              )}
             </form>
           </div>
         </div>
