@@ -23,6 +23,8 @@ export function Treasury() {
   const [counterparty, setCounterparty] = useState('');
   const [parentLink, setParentLink] = useState('');
   const [isBalanceMarker, setIsBalanceMarker] = useState(false);
+  const userRole = localStorage.getItem('userRole') || '';
+  const canEdit = userRole === 'treasurer' || userRole === 'chair';
 
   const loadData = () => {
     authFetch('/api/treasury/categories', { credentials: 'include' }).then(r => r.json()).then(d => setCategories(d.categories || []));
@@ -156,6 +158,7 @@ export function Treasury() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 print:block overflow-hidden">
         {/* FORM */}
+        {canEdit && (
         <div className={`bg-white p-6 rounded-lg shadow print:hidden ${editingId ? 'ring-2 ring-blue-500' : ''}`}>
           <h2 className="text-xl font-bold mb-4">{editingId ? 'Editing Transaction' : 'Record Transaction'}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -273,6 +276,8 @@ export function Treasury() {
           </form>
         </div>
 
+        )}
+
         {/* LEDGER */}
         <div className="bg-white p-6 rounded-lg shadow print:shadow-none print:p-0">
           <div className="bg-blue-50 p-4 rounded-lg mb-4 print:hidden space-y-3">
@@ -309,7 +314,7 @@ export function Treasury() {
                   <th className="p-2 text-right text-red-700">Cash Out</th>
                   <th className="p-2 text-right text-orange-600">Cost</th>
                   <th className="p-2 text-right text-blue-700">Balance</th>
-                  <th className="p-2 text-right print:hidden">Edit</th>
+                  {canEdit && <th className="p-2 text-right print:hidden">Edit</th>}
                 </tr>
               </thead>
               <tbody>
