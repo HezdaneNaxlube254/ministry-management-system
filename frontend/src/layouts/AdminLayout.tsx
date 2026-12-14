@@ -19,7 +19,7 @@ export function AdminLayout() {
   const canSeeEvents = ['chair', 'patron', 'prayer-sec', 'dad', 'mum', 'secretary'].includes(role || '');
   const canSeeOS = ['chair', 'patron', 'os'].includes(role || '');
   const canSeeAdmin = role === 'chair';
-  const canSeeCalendar = ['chair', 'patron', 'mum', 'vc', 'dad', 'secretary'].includes(role || '');
+  const canSeeCalendar = ['chair', 'mum', 'vc', 'dad', 'secretary', 'treasurer', 'os', 'prayer-sec', 'facilitator'].includes(role || '');
   const isExec = ['chair', 'patron', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'].includes(role || '');
 
   const NavLink = ({ to, icon: Icon, label }: { to: string; icon: any; label: string }) => (
