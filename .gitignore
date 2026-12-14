@@ -9,3 +9,4 @@ drizzle/meta/
 # Session cookies from curl tests — never commit
 *_cookies.txt
 cookies.txt
+backend/.wrangler/
