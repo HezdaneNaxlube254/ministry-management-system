@@ -7,7 +7,7 @@ import { AppEnv } from '../types';
 export const eventRoutes = new Hono<AppEnv>();
 
 // Who can create events — role-based
-const EVENT_CREATOR_ROLES = ['chair', 'prayer-sec', 'dad', 'mum', 'secretary'];
+const EVENT_CREATOR_ROLES = ['chair', 'prayer-sec', 'dad', 'mum', 'secretary', 'os', 'treasurer', 'vc'];
 
 eventRoutes.get('/', async (c) => {
   const db = getDb();

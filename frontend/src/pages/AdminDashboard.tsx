@@ -132,7 +132,7 @@ export function AdminDashboard() {
         )}
 
         {/* Treasury */}
-        {(role === 'chair' || role === 'treasurer') && (
+        {['chair', 'mum', 'vc', 'dad', 'secretary', 'treasurer', 'os', 'prayer-sec'].includes(role) && (
           <Tile to="/admin/treasury" color="yellow" label="Treasury" value={`KES ${s.treasury.balance.toLocaleString()}`} subvalue={`In: ${s.treasury.income.toLocaleString()} · Out: ${s.treasury.expense.toLocaleString()}`} />
         )}
 
