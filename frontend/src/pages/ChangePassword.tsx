@@ -52,10 +52,18 @@ export function ChangePassword() {
       });
 
       if (res.ok) {
-        // Clear localStorage token (force re-login)
-        localStorage.removeItem('token');
-        localStorage.removeItem('userRole');
-        navigate('/login');
+        // Don't clear the token — backend keeps the session alive after password change.
+        // Check if they need to set goals first.
+        try {
+          const goalsRes = await authJson<{ goals: any[] }>('/api/goals');
+          if (!goalsRes.goals || goalsRes.goals.length === 0) {
+            navigate('/onboarding');
+          } else {
+            navigate('/admin');
+          }
+        } catch {
+          navigate('/admin');
+        }
       } else {
         const err = await res.json();
         setError(err.error || 'Failed to change password');
