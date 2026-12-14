@@ -78,6 +78,13 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6 relative">
       <Logo asWatermark />
+      {role !== 'chair' && role !== 'facilitator' && s.goals.pending === 0 && s.goals.approved === 0 && (
+        <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
+          <p className="text-yellow-800 font-medium mb-2">⚠️ You haven't set your goals yet</p>
+          <p className="text-sm text-yellow-700 mb-3">The Chair needs your department goals to review and approve. Click below to set them now.</p>
+          <Link to="/onboarding" className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded text-sm font-medium inline-block">Set Goals Now</Link>
+        </div>
+      )}
       <div className="flex justify-between items-start gap-3">
         <div>
           <h1 className="text-2xl font-bold mb-1">Welcome back</h1>
