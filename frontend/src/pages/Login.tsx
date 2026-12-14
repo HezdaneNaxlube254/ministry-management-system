@@ -45,12 +45,17 @@ export function Login() {
 
       const leaderRoles = ['secretary', 'treasurer', 'prayer-sec', 'dad', 'mum', 'os', 'vc'];
       if (leaderRoles.includes(role)) {
-        const checkRes = await fetch('/api/people/search?q=test', {
-          headers: { 'Authorization': `Bearer ${data.token}` },
-        });
-        if (checkRes.status === 403) {
-          navigate('/onboarding');
-          return;
+        try {
+          const goalsRes = await fetch('/api/goals', {
+            headers: { 'Authorization': `Bearer ${data.token}` },
+          });
+          const goalsData = await goalsRes.json();
+          if (!goalsData.goals || goalsData.goals.length === 0) {
+            navigate('/onboarding');
+            return;
+          }
+        } catch {
+          // Fallback: proceed to dashboard
         }
       }
 
