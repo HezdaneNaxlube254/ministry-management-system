@@ -23,13 +23,16 @@ const COLOR_CLASSES: Record<string, string> = {
 
 export function MinistryCalendar() {
   const role = localStorage.getItem('userRole') || '';
-  const isVC = role === 'mum' || role === 'vc';
-  const isChair = role === 'chair';
+  const isExec = ['chair', 'mum', 'vc', 'dad', 'secretary', 'treasurer', 'os', 'prayer-sec'].includes(role);
 
   const [monthOffset, setMonthOffset] = useState(0);
   const [items, setItems] = useState<CalendarItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showAddMonday, setShowAddMonday] = useState(false);
+  
+  // Add menu state
+  const [showAddMenu, setShowAddMenu] = useState(false);
+  const [addFormType, setAddFormType] = useState<'monday' | 'prayer' | 'bonding' | 'fellowship' | null>(null);
+  
   const [editingItem, setEditingItem] = useState<CalendarItem | null>(null);
 
   const baseDate = new Date();
@@ -75,7 +78,31 @@ export function MinistryCalendar() {
     });
     if (res.ok) {
       form.reset();
-      setShowAddMonday(false);
+      setAddFormType(null);
+      load();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      alert('Failed: ' + (err.error || 'Unknown'));
+    }
+  };
+
+  const handleAddEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const data = new FormData(form);
+    const res = await authFetch('/api/events', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: addFormType,
+        date: data.get('date'),
+        title: data.get('title'),
+        venue: data.get('venue') || null,
+        notes: data.get('notes') || null,
+      }),
+    });
+    if (res.ok) {
+      form.reset();
+      setAddFormType(null);
       load();
     } else {
       const err = await res.json().catch(() => ({}));
@@ -134,8 +161,21 @@ export function MinistryCalendar() {
           <button onClick={() => setMonthOffset(monthOffset - 1)} className="bg-gray-200 px-3 py-1 rounded text-sm">← Prev</button>
           <span className="font-semibold px-3">{monthName}</span>
           <button onClick={() => setMonthOffset(monthOffset + 1)} className="bg-gray-200 px-3 py-1 rounded text-sm">Next →</button>
-          {(isVC || isChair) && (
-            <button onClick={() => setShowAddMonday(true)} className="bg-blue-600 text-white px-3 py-1 rounded text-sm ml-2">+ Add Monday</button>
+          
+          {isExec && (
+            <div className="relative ml-2">
+              <button onClick={() => setShowAddMenu(!showAddMenu)} className="bg-blue-600 text-white px-3 py-1 rounded text-sm font-medium">
+                + Add ▾
+              </button>
+              {showAddMenu && (
+                <div className="absolute right-0 mt-1 bg-white border rounded shadow-lg z-20 min-w-[160px]">
+                  <button onClick={() => { setAddFormType('monday'); setShowAddMenu(false); }} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-sm">Monday Session</button>
+                  <button onClick={() => { setAddFormType('prayer'); setShowAddMenu(false); }} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-sm">Prayer Event</button>
+                  <button onClick={() => { setAddFormType('bonding'); setShowAddMenu(false); }} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-sm">Bonding Event</button>
+                  <button onClick={() => { setAddFormType('fellowship'); setShowAddMenu(false); }} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-sm">Fellowship</button>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -194,7 +234,8 @@ export function MinistryCalendar() {
         <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-blue-500"></span> Ministration</span>
       </div>
 
-      {showAddMonday && (
+      {/* Add / Edit Monday Session Modal */}
+      {addFormType === 'monday' && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
             <h3 className="text-lg font-bold mb-4">Add Monday Session</h3>
@@ -202,16 +243,36 @@ export function MinistryCalendar() {
               <input name="date" type="date" required className="w-full p-2 border rounded text-sm" />
               <input name="topic" required placeholder="Topic" className="w-full p-2 border rounded text-sm" />
               <input name="speaker" required placeholder="Speaker" className="w-full p-2 border rounded text-sm" />
-              <input name="standbySpeaker" placeholder="Standby speaker" className="w-full p-2 border rounded text-sm" />
+              <input name="standbySpeaker" placeholder="Standby speaker (optional)" className="w-full p-2 border rounded text-sm" />
               <div className="flex gap-2 pt-2">
-                <button type="button" onClick={() => setShowAddMonday(false)} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
-                <button type="submit" className="flex-1 bg-blue-600 text-white p-2 rounded">Add</button>
+                <button type="button" onClick={() => setAddFormType(null)} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+                <button type="submit" className="flex-1 bg-blue-600 text-white p-2 rounded">Add Session</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
+      {/* Add Event Modal (Prayer/Bonding/Fellowship) */}
+      {addFormType && addFormType !== 'monday' && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 className="text-lg font-bold mb-4 capitalize">Add {addFormType} Event</h3>
+            <form onSubmit={handleAddEvent} className="space-y-3">
+              <input name="date" type="date" required className="w-full p-2 border rounded text-sm" />
+              <input name="title" required placeholder="Event Title" className="w-full p-2 border rounded text-sm" />
+              <input name="venue" placeholder="Venue (optional)" className="w-full p-2 border rounded text-sm" />
+              <textarea name="notes" placeholder="Notes (optional)" rows={2} className="w-full p-2 border rounded text-sm" />
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setAddFormType(null)} className="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+                <button type="submit" className="flex-1 bg-blue-600 text-white p-2 rounded">Add Event</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit / Delete Modal */}
       {editingItem && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
@@ -234,7 +295,7 @@ export function MinistryCalendar() {
                 )}
               </div>
               
-              {(isChair) && (
+              {role === 'chair' && (
                 <button type="button" onClick={handleDelete} className="w-full bg-red-100 text-red-600 p-2 rounded mt-2 font-medium hover:bg-red-200">
                   Delete Item
                 </button>
