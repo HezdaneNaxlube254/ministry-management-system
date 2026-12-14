@@ -9,7 +9,7 @@ export const newMembersRoutes = new Hono<AppEnv>();
 // Get recent new members (last 30 days)
 newMembersRoutes.get('/', async (c) => {
   const role = c.get('role');
-  if (!['chair', 'patron', 'mum', 'dad', 'secretary'].includes(role)) {
+  if (!['chair', 'mum', 'dad', 'secretary'].includes(role)) {
     return c.json({ error: 'Forbidden' }, 403);
   }
 

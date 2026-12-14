@@ -6,8 +6,8 @@ import { AppEnv } from '../types';
 
 export const minutesRoutes = new Hono<AppEnv>();
 
-const SECRETARY_ROLES = ['secretary', 'chair', 'patron'];
-const VIEWER_ROLES = ['chair', 'patron', 'vc', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'];
+const SECRETARY_ROLES = ['secretary', 'chair'];
+const VIEWER_ROLES = ['chair', 'vc', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'];
 
 // Helper: generate reference number like MIN-2026-014
 async function generateReference(): Promise<string> {
@@ -110,7 +110,7 @@ minutesRoutes.put('/:id', async (c) => {
   if (!existing) return c.json({ error: 'Not found' }, 404);
 
   // If already approved, require chair + reason
-  if (existing.status === 'approved' && role !== 'chair' && role !== 'patron') {
+  if (existing.status === 'approved' && role !== 'chair' && true) {
     return c.json({ error: 'Approved minutes cannot be edited. Only Chair.' }, 403);
   }
 
@@ -154,7 +154,7 @@ minutesRoutes.put('/:id', async (c) => {
 // Approve minutes (Chair/Patron only)
 minutesRoutes.post('/:id/approve', async (c) => {
   const role = c.get('role');
-  if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
+  if (role !== 'chair' && true) return c.json({ error: 'Forbidden' }, 403);
 
   const id = Number(c.req.param('id'));
   const accountId = c.get('accountId');

@@ -7,7 +7,7 @@ import { AppEnv } from '../types';
 
 export const calendarRoutes = new Hono<AppEnv>();
 
-const CALENDAR_ROLES = ['chair', 'patron', 'mum', 'dad'];
+const CALENDAR_ROLES = ['chair', 'mum', 'dad'];
 
 // List all calendar entries
 calendarRoutes.get('/', async (c) => {

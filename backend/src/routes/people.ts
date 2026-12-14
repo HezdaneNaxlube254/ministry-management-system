@@ -13,7 +13,7 @@ peopleRoutes.get('/search', async (c) => {
 // Direct member creation (all exec can create)
 peopleRoutes.post('/create', async (c) => {
   const role = c.get('role');
-  const EXEC_ROLES = ['chair', 'patron', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'];
+  const EXEC_ROLES = ['chair', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'];
   if (!EXEC_ROLES.includes(role)) return c.json({ error: 'Forbidden' }, 403);
 
   const body = await c.req.json();
@@ -60,7 +60,7 @@ peopleRoutes.post('/', async (c) => {
 peopleRoutes.delete('/:id', async (c) => {
   const role = c.get('role');
   const accountId = c.get('accountId');
-  const EXEC_ROLES = ['chair', 'patron', 'secretary'];
+  const EXEC_ROLES = ['chair', 'secretary'];
   if (!EXEC_ROLES.includes(role)) return c.json({ error: 'Only Chair/Patron/Secretary can remove members' }, 403);
 
   const id = Number(c.req.param('id'));
@@ -95,7 +95,7 @@ peopleRoutes.delete('/:id', async (c) => {
 // Update a member
 peopleRoutes.put('/:id', async (c) => {
   const role = c.get('role');
-  const EXEC_ROLES = ['chair', 'patron', 'secretary'];
+  const EXEC_ROLES = ['chair', 'secretary'];
   if (!EXEC_ROLES.includes(role)) return c.json({ error: 'Forbidden' }, 403);
 
   const id = Number(c.req.param('id'));

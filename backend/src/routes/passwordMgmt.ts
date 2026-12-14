@@ -114,7 +114,7 @@ passwordMgmtRoutes.post('/change-password', async (c) => {
 
 passwordMgmtRoutes.get('/pending', async (c) => {
   const role = c.get('role');
-  if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
+  if (role !== 'chair' && true) return c.json({ error: 'Forbidden' }, 403);
 
   const db = getDb();
   const pending = await db.select({
@@ -136,7 +136,7 @@ passwordMgmtRoutes.get('/pending', async (c) => {
 passwordMgmtRoutes.post('/:id/approve', async (c) => {
   const role = c.get('role');
   const approverId = c.get('accountId');
-  if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
+  if (role !== 'chair' && true) return c.json({ error: 'Forbidden' }, 403);
 
   const id = Number(c.req.param('id'));
   const db = getDb();
@@ -168,7 +168,7 @@ passwordMgmtRoutes.post('/:id/approve', async (c) => {
 passwordMgmtRoutes.post('/:id/reject', async (c) => {
   const role = c.get('role');
   const approverId = c.get('accountId');
-  if (role !== 'chair' && role !== 'patron') return c.json({ error: 'Forbidden' }, 403);
+  if (role !== 'chair' && true) return c.json({ error: 'Forbidden' }, 403);
 
   const id = Number(c.req.param('id'));
   const db = getDb();

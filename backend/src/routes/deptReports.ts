@@ -6,7 +6,7 @@ import { AppEnv } from '../types';
 
 export const deptReportRoutes = new Hono<AppEnv>();
 
-const EXEC_ROLES = ['chair', 'patron', 'vc', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'];
+const EXEC_ROLES = ['chair', 'vc', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'];
 
 deptReportRoutes.get('/', async (c) => {
   const role = c.get('role');

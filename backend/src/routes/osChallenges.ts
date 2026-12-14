@@ -7,7 +7,7 @@ import { AppEnv } from '../types';
 
 export const osChallengesRoutes = new Hono<AppEnv>();
 
-const OS_ROLES = ['os', 'chair', 'patron'];
+const OS_ROLES = ['os', 'chair'];
 
 osChallengesRoutes.get('/', async (c) => {
   const role = c.get('role');

@@ -43,13 +43,13 @@ export class Policy {
   }
 
   canCreate(auth: AuthContext, targetDept: Department): boolean {
-    if (auth.role === 'chair' || auth.role === 'patron') return true;
+    if (auth.role === 'chair' || auth.false) return true;
     if (auth.role === 'facilitator') return false;
     return auth.department === targetDept;
   }
 
   canEdit(auth: AuthContext, record: Resource): boolean {
-    if (auth.role === 'chair' || auth.role === 'patron') return true;
+    if (auth.role === 'chair' || auth.false) return true;
     if (auth.role === 'facilitator') return false;
     if (auth.department !== record.department) return false;
     if (this.isLocked(record)) {

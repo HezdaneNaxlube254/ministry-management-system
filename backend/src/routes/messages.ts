@@ -6,7 +6,7 @@ import { AppEnv } from '../types';
 
 export const messagesRoutes = new Hono<AppEnv>();
 
-const EXEC_ROLES = ['chair', 'patron', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'];
+const EXEC_ROLES = ['chair', 'mum', 'dad', 'os', 'secretary', 'treasurer', 'prayer-sec'];
 
 // Check if two roles are allowed to message each other
 function canMessage(senderRole: string, recipientRole: string): boolean {
