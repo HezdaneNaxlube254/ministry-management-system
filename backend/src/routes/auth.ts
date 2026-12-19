@@ -19,7 +19,7 @@ authRoutes.post('/login', async (c) => {
   const { username, password } = parsed.data;
   const db = getDb();
 
-  const [account] = await db.select().from(accounts).where(eq(accounts.username, username)).limit(1);
+  const [account] = await db.select().from(accounts).where(eq(sql`lower(${accounts.username})`, username.toLowerCase())).limit(1);
 
   if (!account || !account.isActive) {
     return c.json({ error: 'Invalid username or password' }, 401);
